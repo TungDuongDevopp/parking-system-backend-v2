@@ -1,0 +1,44 @@
+package com.parkingsystem.modules.account.entity;
+
+
+import com.parkingsystem.modules.account.entity.enumerate.AccountStatus;
+import com.parkingsystem.modules.basemodel.AuditableEntity;
+import com.parkingsystem.modules.basemodel.BaseEntity;
+import com.parkingsystem.modules.role.entity.Role;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "accounts")
+@NoArgsConstructor
+@Getter
+@Setter
+public class Account extends AuditableEntity {
+
+    @NotBlank(message = "Username cannot be blank")
+    @Column(nullable = false, length = 30)
+    private String username;
+
+    @NotBlank(message = "Password cannot be blank")
+    @Column(nullable = false, length = 100)
+    private String password;
+
+    @NotBlank(message = "Email cannot be blank")
+    @Email(message = "Invalid email format")
+    @Column(nullable = false, length = 255)
+    private String email;
+
+    @Enumerated(EnumType.STRING)
+    @NotNull(message = "Account status cannot be null")
+    @Column(nullable = false)
+    private AccountStatus status;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "role_id", nullable = false)
+    private Role role;
+}
