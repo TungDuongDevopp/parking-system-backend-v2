@@ -5,8 +5,10 @@ import com.parkingsystem.modules.customer.entity.Customer;
 import com.parkingsystem.modules.parkingarea.entity.ParkingArea;
 import com.parkingsystem.modules.parkingsessionimage.entity.ParkingSessionImage;
 import com.parkingsystem.modules.parkingspot.entity.ParkingSpot;
+import com.parkingsystem.modules.payment.entity.Payment;
 import com.parkingsystem.modules.reservation.entity.Reservation;
 import com.parkingsystem.modules.staff.entity.Staff;
+import com.parkingsystem.modules.subscription.entity.Subscription;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -80,6 +82,13 @@ public class ParkingSession extends AuditableEntity {
     @JoinColumn(name = "check_out_staff_id")
     private Staff checkOutStaff;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "subscription_id")
+    private Subscription subscription;
+
     @OneToMany(mappedBy = "parkingSession")
     private List<ParkingSessionImage> images = new ArrayList<>();
+
+    @OneToMany(mappedBy = "parkingSession")
+    private List<Payment> payments = new ArrayList<>();
 }

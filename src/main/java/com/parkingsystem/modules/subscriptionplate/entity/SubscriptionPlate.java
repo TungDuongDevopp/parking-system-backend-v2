@@ -9,13 +9,13 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "subscriptions_plate")
+@Table(name = "subscription_plates")
 @Getter
 @Setter
 @NoArgsConstructor
 public class SubscriptionPlate extends AuditableEntity {
     @NotBlank(message = "Plate can not be null")
-    @Column(nullable = false,length = 30)
+    @Column(nullable = false,length = 20)
     private String plate;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
