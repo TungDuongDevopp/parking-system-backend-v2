@@ -4,6 +4,7 @@ package com.parkingsystem.modules.customer.entity;
 import com.parkingsystem.modules.account.entity.Account;
 import com.parkingsystem.modules.basemodel.AuditableEntity;
 import com.parkingsystem.modules.basemodel.SoftDeletable;
+import com.parkingsystem.modules.feedback.entity.Feedback;
 import com.parkingsystem.modules.parkingsession.entity.ParkingSession;
 import com.parkingsystem.modules.reservation.entity.Reservation;
 import com.parkingsystem.modules.subscription.entity.Subscription;
@@ -51,5 +52,8 @@ public class Customer extends AuditableEntity implements SoftDeletable {
 
     @OneToMany(mappedBy = "customer")
     private List<Subscription> subscriptions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "customer")
+    private List<Feedback> feedbacks = new ArrayList<>();
 
 }

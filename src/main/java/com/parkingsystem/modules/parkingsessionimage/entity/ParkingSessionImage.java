@@ -4,6 +4,7 @@ import com.parkingsystem.modules.basemodel.BaseEntity;
 import com.parkingsystem.modules.ocrresult.entity.OcrResult;
 import com.parkingsystem.modules.parkingsession.entity.ParkingSession;
 import com.parkingsystem.modules.parkingsessionimage.entity.enumerate.ParkingSessionType;
+import com.parkingsystem.modules.storedfile.entity.StoreFile;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -32,6 +33,10 @@ public class ParkingSessionImage extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "parking_session_id", nullable = false)
     private ParkingSession parkingSession;
+
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "stored_file_id", nullable = false)
+    private StoreFile storedFile;
 
     @OneToMany(mappedBy = "parkingSessionImage")
     private List<OcrResult> ocrResults = new ArrayList<>();
