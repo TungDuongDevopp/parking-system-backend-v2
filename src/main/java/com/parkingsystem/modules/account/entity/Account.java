@@ -3,8 +3,8 @@ package com.parkingsystem.modules.account.entity;
 
 import com.parkingsystem.modules.account.entity.enumerate.AccountStatus;
 import com.parkingsystem.modules.basemodel.AuditableEntity;
-import com.parkingsystem.modules.basemodel.BaseEntity;
 import com.parkingsystem.modules.role.entity.Role;
+import com.parkingsystem.modules.storedfile.entity.StoreFile;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -41,4 +41,9 @@ public class Account extends AuditableEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
+
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "avatar_file_id")
+    private StoreFile avatarFile;
 }
