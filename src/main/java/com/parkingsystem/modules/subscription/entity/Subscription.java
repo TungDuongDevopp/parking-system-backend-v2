@@ -3,6 +3,8 @@ package com.parkingsystem.modules.subscription.entity;
 
 import com.parkingsystem.modules.basemodel.AuditableEntity;
 import com.parkingsystem.modules.customer.entity.Customer;
+import com.parkingsystem.modules.parkingsession.entity.ParkingSession;
+import com.parkingsystem.modules.payment.entity.Payment;
 import com.parkingsystem.modules.quotation.entity.Quotation;
 import com.parkingsystem.modules.subscription.entity.enumerate.SubscriptionStatus;
 import com.parkingsystem.modules.subscriptionplate.entity.SubscriptionPlate;
@@ -56,4 +58,10 @@ public class Subscription extends AuditableEntity {
 
     @OneToMany(mappedBy = "subscription")
     private List<SubscriptionPlate> subscriptionPlates = new ArrayList<>();
+
+    @OneToMany(mappedBy = "subscription")
+    private List<Payment> payments = new ArrayList<>();
+
+    @OneToMany(mappedBy = "subscription")
+    private List<ParkingSession> parkingSessions = new ArrayList<>();
 }
