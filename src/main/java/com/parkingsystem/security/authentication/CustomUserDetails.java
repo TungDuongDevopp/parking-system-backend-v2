@@ -38,6 +38,9 @@ public class CustomUserDetails  implements UserDetails {
         return account.getUsername();
     }
 
+    public Long getId() {
+        return account.getId();
+    }
 
     @Override
     public boolean isAccountNonLocked() {
