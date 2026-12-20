@@ -1,4 +1,4 @@
-package com.parkingsystem.parkingsystembackend;
+package com.parkingsystem;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

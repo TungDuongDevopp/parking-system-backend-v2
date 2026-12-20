@@ -2,6 +2,7 @@ package com.parkingsystem.modules.account.entity;
 
 
 import com.parkingsystem.modules.account.entity.enumerate.AccountStatus;
+import com.parkingsystem.modules.auth.entity.RefreshToken;
 import com.parkingsystem.modules.basemodel.AuditableEntity;
 import com.parkingsystem.modules.role.entity.Role;
 import com.parkingsystem.modules.storedfile.entity.StoreFile;
@@ -12,6 +13,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "accounts")
@@ -46,4 +50,7 @@ public class Account extends AuditableEntity {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "avatar_file_id")
     private StoreFile avatarFile;
+
+    @OneToMany(mappedBy = "account")
+    private List<RefreshToken> refreshTokens = new ArrayList<>();
 }

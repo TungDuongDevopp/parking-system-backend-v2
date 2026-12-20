@@ -35,6 +35,7 @@ build/
 ### env ###
 .env.*
 !.env.example
+.env
 ### Log ###
 *.log
 logs/
