@@ -8,7 +8,9 @@ import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
 
+@Service
 @RequiredArgsConstructor
 @NullMarked
 public class CustomUserDetailsService implements UserDetailsService {
@@ -21,5 +23,13 @@ public class CustomUserDetailsService implements UserDetailsService {
 
         return new CustomUserDetails(account);
 
+    }
+
+    public UserDetails loadUserByAccountId(Long accountId) throws UsernameNotFoundException {
+        Account account = accountRepository
+                .findByIdAndStatusNot(accountId, AccountStatus.DELETED)
+                .orElseThrow(() -> new UsernameNotFoundException("Account not found"));
+
+        return new CustomUserDetails(account);
     }
 }
