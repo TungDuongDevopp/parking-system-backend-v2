@@ -15,6 +15,7 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
             AccountStatus status
     );
 
+    @EntityGraph(attributePaths = "role")
     Optional<Account> findByUsernameAndStatusNot(String username, AccountStatus status);
 
     @EntityGraph(attributePaths = "role")

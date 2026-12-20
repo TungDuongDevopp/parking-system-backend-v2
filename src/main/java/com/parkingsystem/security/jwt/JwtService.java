@@ -45,6 +45,9 @@ public class JwtService {
                 .parseSignedClaims(token)
                 .getPayload();
     }
+    public long getAccessTokenExpiresIn() {
+        return jwtProperties.accessTokenExpiration() / 1000;
+    }
 
 
 
