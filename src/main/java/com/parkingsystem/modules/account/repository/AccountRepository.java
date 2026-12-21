@@ -31,4 +31,6 @@ public interface AccountRepository extends JpaRepository<Account, Long>, JpaSpec
     boolean existsByEmailAndStatusNot(String email, AccountStatus status);
 
     Optional<Account> findByEmailAndStatusNot(String email, AccountStatus status);
+
+    boolean existsByRole_NameIgnoreCaseAndStatusNot(String roleName, AccountStatus status);
 }
