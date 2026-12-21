@@ -1,14 +1,13 @@
 package com.parkingsystem.modules.role.controller;
 
+import com.parkingsystem.common.pagination.PageResponse;
 import com.parkingsystem.common.response.ApiResponse;
 import com.parkingsystem.modules.role.dto.request.RoleRequest;
 import com.parkingsystem.modules.role.dto.request.RoleUpdateRequest;
 import com.parkingsystem.modules.role.dto.response.RoleResponse;
 import com.parkingsystem.modules.role.service.RoleService;
-import com.parkingsystem.modules.role.service.RoleServiceImpl;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -24,11 +23,11 @@ public class RoleController {
     private final RoleService roleService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<Page<RoleResponse>>> getAll(
+    public ResponseEntity<ApiResponse<PageResponse<RoleResponse>>> getAll(
             @RequestParam(required = false) String keyword,
             @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-        return ApiResponse.success(roleService.getAll(keyword, pageable));
+        return ApiResponse.successPage(roleService.getAll(keyword, pageable));
     }
 
     @GetMapping("/{id}")

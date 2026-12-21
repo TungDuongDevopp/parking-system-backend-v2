@@ -1,7 +1,9 @@
 package com.parkingsystem.common.response;
 
+import com.parkingsystem.common.pagination.PageResponse;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -32,6 +34,14 @@ public class ApiResponse<T> {
     public static <T> ResponseEntity<ApiResponse<T>> success(T data,String message) {
         ApiResponse<T> response = new ApiResponse<>(HttpStatus.OK, message, data, null);
         return ResponseEntity.ok(response);
+    }
+
+    public static <T> ResponseEntity<ApiResponse<PageResponse<T>>> successPage(Page<T> page) {
+        return success(PageResponse.from(page));
+    }
+
+    public static <T> ResponseEntity<ApiResponse<PageResponse<T>>> successPage(Page<T> page, String message) {
+        return success(PageResponse.from(page), message);
     }
 
     // 3. Created: Trả về HTTP 201 Created (Dùng cho tạo mới)

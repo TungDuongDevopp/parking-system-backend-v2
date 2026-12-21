@@ -17,7 +17,7 @@ public final class AccountSpecification {
     public static Specification<Account> hasKeyword(String keyword) {
         String normalized = StringUtils.normalizeLower(keyword);
         if (normalized == null || normalized.isEmpty()) {
-            return null;
+            return (root, query, cb) -> cb.conjunction();
         }
         String pattern = "%" + normalized + "%";
         return (root, query, cb) -> cb.or(
@@ -28,14 +28,14 @@ public final class AccountSpecification {
 
     public static Specification<Account> hasStatus(AccountStatus status) {
         if (status == null) {
-            return null;
+            return (root, query, cb) -> cb.conjunction();
         }
         return (root, query, cb) -> cb.equal(root.get("status"), status);
     }
 
     public static Specification<Account> hasRoleId(Long roleId) {
         if (roleId == null) {
-            return null;
+            return (root, query, cb) -> cb.conjunction();
         }
         return (root, query, cb) -> cb.equal(root.get("role").get("id"), roleId);
     }

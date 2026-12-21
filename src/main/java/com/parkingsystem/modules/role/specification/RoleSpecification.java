@@ -1,9 +1,8 @@
 package com.parkingsystem.modules.role.specification;
 
+import com.parkingsystem.common.util.StringUtils;
 import com.parkingsystem.modules.role.entity.Role;
 import org.springframework.data.jpa.domain.Specification;
-
-import java.util.Locale;
 
 public final class RoleSpecification {
 
@@ -15,10 +14,11 @@ public final class RoleSpecification {
     }
 
     public static Specification<Role> hasKeyword(String keyword) {
-        if (keyword == null || keyword.isBlank()) {
-            return null;
+        String normalized = StringUtils.normalizeLower(keyword);
+        if (normalized == null || normalized.isEmpty()) {
+            return (root, query, cb) -> cb.conjunction();
         }
-        String pattern = "%" + keyword.trim().toLowerCase(Locale.ROOT) + "%";
+        String pattern = "%" + normalized + "%";
         return (root, query, cb) -> cb.or(
                 cb.like(cb.lower(root.get("name")), pattern),
                 cb.like(cb.lower(root.get("description")), pattern)
