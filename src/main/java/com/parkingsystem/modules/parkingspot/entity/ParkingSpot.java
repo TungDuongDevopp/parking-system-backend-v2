@@ -35,6 +35,9 @@ public class ParkingSpot extends AuditableEntity implements SoftDeletable {
     @Column(name = "removed_at")
     private Instant removedAt;
 
+    @Column(name = "removed_by")
+    private Long removedBy;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "parking_area_id", nullable = false)
     private ParkingArea parkingArea;
