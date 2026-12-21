@@ -1,5 +1,6 @@
 package com.parkingsystem.modules.account.controller;
 
+import com.parkingsystem.common.pagination.PageResponse;
 import com.parkingsystem.common.response.ApiResponse;
 import com.parkingsystem.modules.account.dto.request.AccountFilterRequest;
 import com.parkingsystem.modules.account.dto.request.AccountRequest;
@@ -8,7 +9,6 @@ import com.parkingsystem.modules.account.dto.response.AccountResponse;
 import com.parkingsystem.modules.account.service.AccountService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -24,11 +24,11 @@ public class AccountController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<Page<AccountResponse>>> findAll(
+    public ResponseEntity<ApiResponse<PageResponse<AccountResponse>>> findAll(
             @ModelAttribute AccountFilterRequest filter,
             @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
     ) {
-        return ApiResponse.success(accountService.findAll(pageable, filter));
+        return ApiResponse.successPage(accountService.findAll(pageable, filter));
     }
 
     @GetMapping("/{id}")
