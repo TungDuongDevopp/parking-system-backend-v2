@@ -30,6 +30,9 @@ public class Role extends AuditableEntity implements SoftDeletable {
     @Column(name = "removed_at")
     private Instant removedAt;
 
+    @Column(name = "removed_by")
+    private Long removedBy;
+
     @OneToMany(mappedBy = "role")
     private List<Account> accounts = new ArrayList<>();
 }

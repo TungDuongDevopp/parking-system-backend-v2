@@ -58,6 +58,9 @@ public class Staff  extends AuditableEntity implements SoftDeletable {
     @Column(name = "removed_at")
     private Instant removedAt;
 
+    @Column(name = "removed_by")
+    private Long removedBy;
+
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "account_id", nullable = false)
     private Account account;

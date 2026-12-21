@@ -27,6 +27,9 @@ public class RefreshToken  extends BaseEntity implements SoftDeletable {
     @Column(name = "removed_at")
     private Instant removedAt;
 
+    @Column(name = "removed_by")
+    private Long removedBy;
+
     @Column(name = "device_info",length = 500)
     private String deviceInfo;
 

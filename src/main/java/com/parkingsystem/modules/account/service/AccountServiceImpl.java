@@ -1,0 +1,166 @@
+package com.parkingsystem.modules.account.service;
+
+import com.parkingsystem.common.exception.*;
+import com.parkingsystem.common.util.StringUtils;
+import com.parkingsystem.modules.account.dto.request.AccountFilterRequest;
+import com.parkingsystem.modules.account.dto.request.AccountRequest;
+import com.parkingsystem.modules.account.dto.request.ChangeStatusRequest;
+import com.parkingsystem.modules.account.dto.response.AccountResponse;
+import com.parkingsystem.modules.account.entity.Account;
+import com.parkingsystem.modules.account.entity.enumerate.AccountStatus;
+import com.parkingsystem.modules.account.mapper.AccountMapper;
+import com.parkingsystem.modules.account.repository.AccountRepository;
+import com.parkingsystem.modules.account.specification.AccountSpecification;
+import com.parkingsystem.modules.auth.dto.request.RegisterRequest;
+import com.parkingsystem.modules.role.entity.Role;
+import com.parkingsystem.modules.role.repository.RoleRepository;
+import com.parkingsystem.security.authentication.CustomUserDetails;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Set;
+
+@Service
+@RequiredArgsConstructor
+public class AccountServiceImpl implements AccountService {
+    private final AccountRepository accountRepository;
+    private final AccountMapper accountMapper;
+    private final RoleRepository roleRepository;
+    private final PasswordEncoder passwordEncoder;
+    private static final Map<AccountStatus, Set<AccountStatus>> ALLOWED_TRANSITIONS = Map.of(
+            AccountStatus.ACTIVE, EnumSet.of(AccountStatus.LOCKED, AccountStatus.BANNED),
+            AccountStatus.LOCKED, EnumSet.of(AccountStatus.ACTIVE)
+    );
+    @Override
+    @Transactional(readOnly = true)
+    public AccountResponse findById(Long id) {
+        return accountMapper.toResponse(findNonDeletedAccountOrThrow(id));
+    }
+
+    @Override
+    @Transactional
+    public AccountResponse create(AccountRequest accountRequest) {
+        Role role = roleRepository.findByIdAndRemovedAtIsNull(accountRequest.roleId())
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found with id: " + accountRequest.roleId()));
+        Account newAccount = initialAccount(
+                accountRequest.username(),
+                accountRequest.password(),
+                accountRequest.email()
+        );
+        newAccount.setRole(role);
+        return accountMapper.toResponse(accountRepository.save(newAccount));
+    }
+
+    @Override
+    @Transactional
+    public AccountResponse register(RegisterRequest registerRequest) {
+        Role customerRole = roleRepository.findByNameIgnoreCaseAndRemovedAtIsNull("CUSTOMER")
+                .orElseThrow(() -> new ResourceNotFoundException("Default role CUSTOMER not found"));
+        Account newAccount = initialAccount(
+                registerRequest.username(),
+                registerRequest.password(),
+                registerRequest.email()
+        );
+        newAccount.setRole(customerRole);
+        return accountMapper.toResponse(accountRepository.save(newAccount));
+    }
+
+    @Override
+    @Transactional
+    public void deleteById(Long id) {
+        Account targetAccount = findNonDeletedAccountOrThrow(id);
+        targetAccount.setStatus(AccountStatus.DELETED);
+        accountRepository.save(targetAccount);
+    }
+
+    @Override
+    @Transactional
+    public void deleteMe() {
+        CustomUserDetails currentUser = getCurrentUserDetails();
+        Account account = findNonDeletedAccountOrThrow(currentUser.getId());
+
+        boolean isCustomer = "CUSTOMER".equalsIgnoreCase(account.getRole().getName());
+        if (!isCustomer) {
+            throw new ForbiddenException("Only customer accounts are allowed to self-delete");
+        }
+
+        account.setStatus(AccountStatus.DELETED);
+        accountRepository.save(account);
+    }
+    private Account initialAccount(String username, String password, String email) {
+        String normalizedUsername = StringUtils.trim(username);
+        String normalizedEmail = StringUtils.normalizeLower(email);
+
+        if (accountRepository.existsByEmailAndStatusNot(normalizedEmail, AccountStatus.DELETED)) {
+            throw new ResourceDuplicateException("Email already in use");
+        }
+        if (accountRepository.existsByUsernameAndStatusNot(normalizedUsername, AccountStatus.DELETED)) {
+            throw new ResourceDuplicateException("Username already in use");
+        }
+
+        Account account = new Account();
+        account.setUsername(normalizedUsername);
+        account.setPassword(passwordEncoder.encode(password));
+        account.setEmail(normalizedEmail);
+        account.setStatus(AccountStatus.ACTIVE);
+        return account;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<AccountResponse> findAll(Pageable pageable, AccountFilterRequest filter) {
+        Specification<Account> spec = AccountSpecification.notDeleted();
+        if (filter != null) {
+            spec = spec
+                    .and(AccountSpecification.hasKeyword(filter.keyword()))
+                    .and(AccountSpecification.hasStatus(filter.status()))
+                    .and(AccountSpecification.hasRoleId(filter.roleId()));
+        }
+        return accountRepository.findAll(spec, pageable)
+                .map(accountMapper::toResponse);
+    }
+
+    @Override
+    @Transactional
+    public void changeStatus(ChangeStatusRequest request) {
+        AccountStatus newStatus = request.status();
+        Account account = findNonDeletedAccountOrThrow(request.id());
+        AccountStatus currentStatus = account.getStatus();
+
+        Set<AccountStatus> allowedTargets = ALLOWED_TRANSITIONS.get(currentStatus);
+        if (allowedTargets == null || allowedTargets.isEmpty()) {
+            throw new InvalidRequestException(
+                    "Account in status " + currentStatus + " cannot be changed via this endpoint"
+            );
+        }
+        if (!allowedTargets.contains(newStatus)) {
+            throw new InvalidRequestException(
+                    "Cannot change account status from " + currentStatus + " to " + newStatus
+            );
+        }
+
+        account.setStatus(newStatus);
+    }
+    private Account findNonDeletedAccountOrThrow(Long id){
+        return accountRepository.findByIdAndStatusNot(id, AccountStatus.DELETED).orElseThrow(()-> new ResourceNotFoundException("Account not found with id: "+id));
+    }
+
+    private CustomUserDetails getCurrentUserDetails() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof CustomUserDetails userDetails)) {
+            throw new UnauthorizedException("Authentication is required");
+        }
+        return userDetails;
+    }
+
+
+}
