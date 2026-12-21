@@ -14,6 +14,8 @@ public interface RoleRepository extends JpaRepository<Role, Long>, JpaSpecificat
 
     Optional<Role> findByIdAndRemovedAtIsNull(Long id);
 
+    Optional<Role> findByNameIgnoreCaseAndRemovedAtIsNull(String name);
+
     boolean existsByNameIgnoreCaseAndRemovedAtIsNull(String name);
 
     boolean existsByNameIgnoreCaseAndIdNotAndRemovedAtIsNull(String name, Long id);

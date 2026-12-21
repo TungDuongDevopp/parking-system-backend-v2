@@ -45,6 +45,9 @@ public class Quotation  extends AuditableEntity implements SoftDeletable {
     @Column(name = "removed_at")
     private Instant removedAt;
 
+    @Column(name = "removed_by")
+    private Long removedBy;
+
     @OneToMany(mappedBy = "quotation")
     private List<Subscription> subscriptions = new ArrayList<>();
 }

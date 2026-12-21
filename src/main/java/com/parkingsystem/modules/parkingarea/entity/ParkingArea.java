@@ -66,6 +66,9 @@ public class ParkingArea extends AuditableEntity implements SoftDeletable {
     @Column(name = "removed_at")
     private Instant removedAt;
 
+    @Column(name = "removed_by")
+    private Long removedBy;
+
     @OneToMany(mappedBy = "parkingArea")
     private List<ParkingSpot> parkingSpots =new ArrayList<>();
 

@@ -5,6 +5,7 @@ import com.parkingsystem.modules.role.dto.request.RoleRequest;
 import com.parkingsystem.modules.role.dto.request.RoleUpdateRequest;
 import com.parkingsystem.modules.role.dto.response.RoleResponse;
 import com.parkingsystem.modules.role.service.RoleService;
+import com.parkingsystem.modules.role.service.RoleServiceImpl;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -12,10 +13,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/roles")
+@PreAuthorize("hasRole('ADMIN')")
 @RequiredArgsConstructor
 public class RoleController {
     private final RoleService roleService;

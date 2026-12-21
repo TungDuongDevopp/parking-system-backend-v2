@@ -1,8 +1,10 @@
 package com.parkingsystem.modules.auth.controller;
 
 import com.parkingsystem.common.response.ApiResponse;
+import com.parkingsystem.modules.account.dto.response.AccountResponse;
 import com.parkingsystem.modules.auth.dto.AuthResponse;
 import com.parkingsystem.modules.auth.dto.request.LoginRequest;
+import com.parkingsystem.modules.auth.dto.request.RegisterRequest;
 import com.parkingsystem.modules.auth.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,11 @@ public class AuthController {
     private final AuthService authService;
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest loginRequest) {
-        return ApiResponse.success(authService.login(loginRequest),"Login successfully");
+        return ApiResponse.success(authService.login(loginRequest), "Login successfully");
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<ApiResponse<AccountResponse>> register(@Valid @RequestBody RegisterRequest registerRequest) {
+        return ApiResponse.created(authService.register(registerRequest));
     }
 }
