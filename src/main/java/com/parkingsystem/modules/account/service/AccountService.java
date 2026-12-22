@@ -2,6 +2,7 @@ package com.parkingsystem.modules.account.service;
 
 import com.parkingsystem.modules.account.dto.request.AccountFilterRequest;
 import com.parkingsystem.modules.account.dto.request.AccountRequest;
+import com.parkingsystem.modules.account.dto.request.ChangePasswordRequest;
 import com.parkingsystem.modules.account.dto.request.ChangeStatusRequest;
 import com.parkingsystem.modules.account.dto.response.AccountResponse;
 import com.parkingsystem.modules.auth.dto.request.RegisterRequest;
@@ -16,4 +17,5 @@ public interface AccountService {
     void deleteMe();
     Page<AccountResponse> findAll(Pageable pageable, AccountFilterRequest accountFilterRequest);
     void changeStatus(ChangeStatusRequest changeStatusRequest);
+    void changePassword(ChangePasswordRequest changePasswordRequest);
 }

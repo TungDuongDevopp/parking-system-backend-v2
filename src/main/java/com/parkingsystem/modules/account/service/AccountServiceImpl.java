@@ -4,6 +4,7 @@ import com.parkingsystem.common.exception.*;
 import com.parkingsystem.common.util.StringUtils;
 import com.parkingsystem.modules.account.dto.request.AccountFilterRequest;
 import com.parkingsystem.modules.account.dto.request.AccountRequest;
+import com.parkingsystem.modules.account.dto.request.ChangePasswordRequest;
 import com.parkingsystem.modules.account.dto.request.ChangeStatusRequest;
 import com.parkingsystem.modules.account.dto.response.AccountResponse;
 import com.parkingsystem.modules.account.entity.Account;
@@ -12,6 +13,7 @@ import com.parkingsystem.modules.account.mapper.AccountMapper;
 import com.parkingsystem.modules.account.repository.AccountRepository;
 import com.parkingsystem.modules.account.specification.AccountSpecification;
 import com.parkingsystem.modules.auth.dto.request.RegisterRequest;
+import com.parkingsystem.modules.refreshtoken.service.RefreshTokenService;
 import com.parkingsystem.modules.role.entity.Role;
 import com.parkingsystem.modules.role.repository.RoleRepository;
 import com.parkingsystem.security.authentication.CustomUserDetails;
@@ -19,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -36,6 +39,7 @@ public class AccountServiceImpl implements AccountService {
     private final AccountMapper accountMapper;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenService refreshTokenService;
     private static final Map<AccountStatus, Set<AccountStatus>> ALLOWED_TRANSITIONS = Map.of(
             AccountStatus.ACTIVE, EnumSet.of(AccountStatus.LOCKED, AccountStatus.BANNED),
             AccountStatus.LOCKED, EnumSet.of(AccountStatus.ACTIVE)
@@ -77,8 +81,10 @@ public class AccountServiceImpl implements AccountService {
     @Override
     @Transactional
     public void deleteById(Long id) {
+        Long currentAdminId = getCurrentUserDetails().getId();
         Account targetAccount = findNonDeletedAccountOrThrow(id);
         targetAccount.setStatus(AccountStatus.DELETED);
+        refreshTokenService.revokeAllTokensByAccountId(targetAccount.getId(), currentAdminId);
         accountRepository.save(targetAccount);
     }
 
@@ -94,6 +100,7 @@ public class AccountServiceImpl implements AccountService {
         }
 
         account.setStatus(AccountStatus.DELETED);
+        refreshTokenService.revokeAllTokensByAccountId(account.getId());
         accountRepository.save(account);
     }
     private Account initialAccount(String username, String password, String email) {
@@ -149,7 +156,28 @@ public class AccountServiceImpl implements AccountService {
         }
 
         account.setStatus(newStatus);
+        if (newStatus == AccountStatus.LOCKED || newStatus == AccountStatus.BANNED) {
+            refreshTokenService.revokeAllTokensByAccountId(account.getId(), getCurrentUserDetails().getId());
+        }
     }
+
+    @Override
+    @Transactional
+    public void changePassword(ChangePasswordRequest changePasswordRequest) {
+        CustomUserDetails currentUser = getCurrentUserDetails();
+        Account account = findNonDeletedAccountOrThrow(currentUser.getId());
+        String oldPassword = changePasswordRequest.oldPassword();
+        String newPassword = changePasswordRequest.newPassword();
+        if(!passwordEncoder.matches(oldPassword,currentUser.getPassword())) {
+            throw new BadCredentialsException("Current password is incorrect");
+        }
+        if(passwordEncoder.matches(newPassword,currentUser.getPassword())) {
+            throw new BusinessException(ErrorCode.BUSINESS_CONFLICT,"New password must be different from current password");
+        }
+        account.setPassword(passwordEncoder.encode(newPassword));
+        refreshTokenService.revokeAllTokensByAccountId(account.getId());
+    }
+
     private Account findNonDeletedAccountOrThrow(Long id){
         return accountRepository.findByIdAndStatusNot(id, AccountStatus.DELETED).orElseThrow(()-> new ResourceNotFoundException("Account not found with id: "+id));
     }
