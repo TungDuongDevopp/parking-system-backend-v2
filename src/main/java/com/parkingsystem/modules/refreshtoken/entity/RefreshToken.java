@@ -1,4 +1,4 @@
-package com.parkingsystem.modules.auth.entity;
+package com.parkingsystem.modules.refreshtoken.entity;
 
 import com.parkingsystem.modules.account.entity.Account;
 import com.parkingsystem.modules.basemodel.BaseEntity;

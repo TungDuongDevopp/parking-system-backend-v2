@@ -2,6 +2,7 @@ package com.parkingsystem.modules.role.service;
 
 import com.parkingsystem.common.exception.ResourceDuplicateException;
 import com.parkingsystem.common.exception.ResourceNotFoundException;
+import com.parkingsystem.common.util.StringUtils;
 import com.parkingsystem.modules.role.dto.request.RoleRequest;
 import com.parkingsystem.modules.role.dto.request.RoleUpdateRequest;
 import com.parkingsystem.modules.role.dto.response.RoleResponse;
@@ -40,7 +41,7 @@ public class RoleServiceImpl  implements RoleService {
 
     @Transactional
     public RoleResponse create(RoleRequest request) {
-        String normalizedName = normalizeName(request.name());
+        String normalizedName = StringUtils.normalizeUpper(request.name());
         if (roleRepository.existsByNameIgnoreCaseAndRemovedAtIsNull(normalizedName)) {
             throw new ResourceDuplicateException("Role already exists with name: " + normalizedName);
         }
@@ -59,7 +60,7 @@ public class RoleServiceImpl  implements RoleService {
         Role role = findNonDeletedRoleOrThrow(id);
 
         if (request.name() != null) {
-            String normalizedName = normalizeName(request.name());
+            String normalizedName = StringUtils.normalizeUpper(request.name());
             if (roleRepository.existsByNameIgnoreCaseAndIdNotAndRemovedAtIsNull(normalizedName, id)) {
                 throw new ResourceDuplicateException("Role already exists with name: " + normalizedName);
             }
@@ -85,7 +86,5 @@ public class RoleServiceImpl  implements RoleService {
                 .orElseThrow(() -> new ResourceNotFoundException("Role not found with id: " + id));
     }
 
-    private String normalizeName(String name) {
-        return name.trim().toUpperCase(Locale.ROOT);
-    }
+
 }

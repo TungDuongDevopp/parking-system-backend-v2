@@ -4,6 +4,7 @@ import com.parkingsystem.common.pagination.PageResponse;
 import com.parkingsystem.common.response.ApiResponse;
 import com.parkingsystem.modules.account.dto.request.AccountFilterRequest;
 import com.parkingsystem.modules.account.dto.request.AccountRequest;
+import com.parkingsystem.modules.account.dto.request.ChangePasswordRequest;
 import com.parkingsystem.modules.account.dto.request.ChangeStatusRequest;
 import com.parkingsystem.modules.account.dto.response.AccountResponse;
 import com.parkingsystem.modules.account.service.AccountService;
@@ -62,5 +63,12 @@ public class AccountController {
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {
         accountService.deleteById(id);
         return ApiResponse.delete();
+    }
+
+    @PatchMapping("/change-password")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<Void>> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        accountService.changePassword(request);
+        return ApiResponse.success(null, "Password changed successfully");
     }
 }

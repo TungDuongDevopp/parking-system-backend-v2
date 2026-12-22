@@ -2,7 +2,7 @@ package com.parkingsystem.modules.account.entity;
 
 
 import com.parkingsystem.modules.account.entity.enumerate.AccountStatus;
-import com.parkingsystem.modules.auth.entity.RefreshToken;
+import com.parkingsystem.modules.refreshtoken.entity.RefreshToken;
 import com.parkingsystem.modules.basemodel.AuditableEntity;
 import com.parkingsystem.modules.role.entity.Role;
 import com.parkingsystem.modules.storedfile.entity.StoreFile;

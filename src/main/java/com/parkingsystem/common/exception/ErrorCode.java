@@ -43,6 +43,10 @@ public enum ErrorCode {
     BUSINESS_CONFLICT(
             HttpStatus.CONFLICT,
             "Business state conflict"
+    ),
+    TOKEN_INVALID(
+      HttpStatus.UNAUTHORIZED,
+            "Token is invalid"
     );
 
     private final HttpStatus status;
