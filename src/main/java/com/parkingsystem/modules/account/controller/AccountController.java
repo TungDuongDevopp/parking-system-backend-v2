@@ -58,6 +58,12 @@ public class AccountController {
         return ApiResponse.delete();
     }
 
+    @GetMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<AccountResponse>> getMyAccount(){
+        return ApiResponse.success(accountService.getMyAccount());
+    }
+
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteById(@PathVariable Long id) {

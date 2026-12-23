@@ -107,6 +107,9 @@ public class AccountServiceImpl implements AccountService {
         String normalizedUsername = StringUtils.trim(username);
         String normalizedEmail = StringUtils.normalizeLower(email);
 
+        if (normalizedUsername != null && normalizedUsername.contains("@")) {
+            throw new InvalidRequestException("Username cannot be an email");
+        }
         if (accountRepository.existsByEmailAndStatusNot(normalizedEmail, AccountStatus.DELETED)) {
             throw new ResourceDuplicateException("Email already in use");
         }
@@ -178,6 +181,14 @@ public class AccountServiceImpl implements AccountService {
         refreshTokenService.revokeAllTokensByAccountId(account.getId());
     }
 
+    @Override
+    public AccountResponse getMyAccount() {
+        CustomUserDetails currentUser = getCurrentUserDetails();
+        Account account = findNonDeletedAccountOrThrow(currentUser.getId());
+        return accountMapper.toResponse(account);
+    }
+
+
     private Account findNonDeletedAccountOrThrow(Long id){
         return accountRepository.findByIdAndStatusNot(id, AccountStatus.DELETED).orElseThrow(()-> new ResourceNotFoundException("Account not found with id: "+id));
     }
@@ -189,6 +200,7 @@ public class AccountServiceImpl implements AccountService {
         }
         return userDetails;
     }
+
 
 
 }

@@ -18,4 +18,5 @@ public interface AccountService {
     Page<AccountResponse> findAll(Pageable pageable, AccountFilterRequest accountFilterRequest);
     void changeStatus(ChangeStatusRequest changeStatusRequest);
     void changePassword(ChangePasswordRequest changePasswordRequest);
+    AccountResponse getMyAccount();
 }

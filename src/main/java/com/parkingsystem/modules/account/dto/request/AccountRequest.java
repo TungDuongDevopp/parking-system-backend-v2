@@ -6,6 +6,7 @@ import jakarta.validation.constraints.*;
 public record AccountRequest(
         @NotBlank(message = "Username cannot be blank")
         @Size(min = 6, max = 30, message = "The username must be between 6 and 30 characters long")
+        @Pattern(regexp = "^[^@\\s]+$", message = "Username cannot contain '@' or whitespace")
         String username,
 
         @NotBlank(message = "Password cannot be blank")
