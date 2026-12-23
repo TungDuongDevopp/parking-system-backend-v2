@@ -1,0 +1,26 @@
+package com.parkingsystem.modules.customer.dto.request;
+
+import com.parkingsystem.common.util.StringUtils;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record CustomerRequest(
+        @NotBlank(message = "Name can not be null")
+        @Size(min = 2, max = 100, message = "Name must be between 2 and 100 characters")
+        String name,
+
+        @NotBlank(message = "Email can not be null")
+        @Email(message = "Invalid email format")
+        @Size(max = 255, message = "Email maximum 255 characters")
+        String email,
+
+        @Size(min = 3, max = 20, message = "Phone number must be between 3 and 20 characters")
+        String phone
+) {
+    public CustomerRequest {
+        name = StringUtils.trim(name);
+        email = StringUtils.trim(email);
+        phone = StringUtils.trimToNull(phone);
+    }
+}

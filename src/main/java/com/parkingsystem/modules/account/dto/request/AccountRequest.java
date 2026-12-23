@@ -1,5 +1,6 @@
 package com.parkingsystem.modules.account.dto.request;
 
+import com.parkingsystem.common.util.StringUtils;
 import com.parkingsystem.common.validation.StrongPassword;
 import jakarta.validation.constraints.*;
 
@@ -19,6 +20,10 @@ public record AccountRequest(
         String email,
         @Positive(message = "Role id must greater than zero")
         @NotNull(message = "Role id can not be null")
-        Long roleId)
-{
+        Long roleId
+) {
+    public AccountRequest {
+        username = StringUtils.trim(username);
+        email = StringUtils.trim(email);
+    }
 }

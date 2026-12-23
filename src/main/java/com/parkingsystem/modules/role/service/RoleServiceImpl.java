@@ -48,9 +48,6 @@ public class RoleServiceImpl  implements RoleService {
 
         Role role = roleMapper.toEntity(request);
         role.setName(normalizedName);
-        if (request.description() != null) {
-            role.setDescription(request.description().trim());
-        }
 
         return roleMapper.toResponse(roleRepository.save(role));
     }
@@ -68,7 +65,7 @@ public class RoleServiceImpl  implements RoleService {
         }
 
         if (request.description() != null) {
-            role.setDescription(request.description().trim());
+            role.setDescription(StringUtils.trimToNull(request.description()));
         }
 
         return roleMapper.toResponse(roleRepository.save(role));
