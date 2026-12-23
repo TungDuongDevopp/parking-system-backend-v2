@@ -13,6 +13,8 @@ import com.parkingsystem.modules.account.mapper.AccountMapper;
 import com.parkingsystem.modules.account.repository.AccountRepository;
 import com.parkingsystem.modules.account.specification.AccountSpecification;
 import com.parkingsystem.modules.auth.dto.request.RegisterRequest;
+import com.parkingsystem.modules.customer.dto.request.CustomerRequest;
+import com.parkingsystem.modules.customer.service.CustomerService;
 import com.parkingsystem.modules.refreshtoken.service.RefreshTokenService;
 import com.parkingsystem.modules.role.entity.Role;
 import com.parkingsystem.modules.role.repository.RoleRepository;
@@ -22,8 +24,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
+
+import static com.parkingsystem.common.util.UserDetailUtil.getCurrentUserDetails;
 
 @Service
 @RequiredArgsConstructor
@@ -40,6 +42,7 @@ public class AccountServiceImpl implements AccountService {
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
+    private final CustomerService customerService;
     private static final Map<AccountStatus, Set<AccountStatus>> ALLOWED_TRANSITIONS = Map.of(
             AccountStatus.ACTIVE, EnumSet.of(AccountStatus.LOCKED, AccountStatus.BANNED),
             AccountStatus.LOCKED, EnumSet.of(AccountStatus.ACTIVE)
@@ -75,7 +78,12 @@ public class AccountServiceImpl implements AccountService {
                 registerRequest.email()
         );
         newAccount.setRole(customerRole);
-        return accountMapper.toResponse(accountRepository.save(newAccount));
+        Account savedAccount = accountRepository.save(newAccount);
+        customerService.create(
+                new CustomerRequest(savedAccount.getUsername(), savedAccount.getEmail(), null),
+                savedAccount
+        );
+        return accountMapper.toResponse(savedAccount);
     }
 
     @Override
@@ -188,19 +196,8 @@ public class AccountServiceImpl implements AccountService {
         return accountMapper.toResponse(account);
     }
 
-
     private Account findNonDeletedAccountOrThrow(Long id){
         return accountRepository.findByIdAndStatusNot(id, AccountStatus.DELETED).orElseThrow(()-> new ResourceNotFoundException("Account not found with id: "+id));
     }
-
-    private CustomUserDetails getCurrentUserDetails() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !(authentication.getPrincipal() instanceof CustomUserDetails userDetails)) {
-            throw new UnauthorizedException("Authentication is required");
-        }
-        return userDetails;
-    }
-
-
 
 }
