@@ -43,13 +43,15 @@ public class AuthService {
     @Transactional
     public AuthResponse login(LoginRequest request, String deviceInfo) {
         // 1. Xác thực username/password
+        String identifier = request.identifier();
+
         UsernamePasswordAuthenticationToken tokenAuth =
-                new UsernamePasswordAuthenticationToken(request.username(), request.password());
+                new UsernamePasswordAuthenticationToken(request.identifier(), request.password());
         Authentication authentication = authenticationManager.authenticate(tokenAuth);
 
         // 2. Lấy UserDetails từ Authentication
         CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-        Account account = Objects.requireNonNull(userDetails).getAccount();
+        Account account = Objects.requireNonNull(userDetails).account();
 
         // 3. Kích hoạt tài khoản nếu đang ở trạng thái INACTIVE
         if (account.getStatus() == AccountStatus.INACTIVE) {

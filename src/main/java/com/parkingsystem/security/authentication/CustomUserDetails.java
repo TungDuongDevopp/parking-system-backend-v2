@@ -2,8 +2,6 @@ package com.parkingsystem.security.authentication;
 
 import com.parkingsystem.modules.account.entity.Account;
 import com.parkingsystem.modules.account.entity.enumerate.AccountStatus;
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
@@ -14,11 +12,8 @@ import java.util.Collection;
 import java.util.List;
 
 
-@Getter
-@RequiredArgsConstructor
 @NullMarked
-public class CustomUserDetails  implements UserDetails {
-    private final Account account;
+public record CustomUserDetails(Account account) implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(
@@ -40,6 +35,10 @@ public class CustomUserDetails  implements UserDetails {
 
     public Long getId() {
         return account.getId();
+    }
+
+    public String getEmail() {
+        return account.getEmail();
     }
 
     @Override

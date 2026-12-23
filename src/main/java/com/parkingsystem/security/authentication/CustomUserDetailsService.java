@@ -1,5 +1,6 @@
 package com.parkingsystem.security.authentication;
 
+import com.parkingsystem.common.util.StringUtils;
 import com.parkingsystem.modules.account.entity.Account;
 import com.parkingsystem.modules.account.entity.enumerate.AccountStatus;
 import com.parkingsystem.modules.account.repository.AccountRepository;
@@ -15,15 +16,17 @@ import org.springframework.stereotype.Service;
 @NullMarked
 public class CustomUserDetailsService implements UserDetailsService {
     private final AccountRepository accountRepository;
+
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String identifier) throws UsernameNotFoundException {
+        String normalizedIdentifier = StringUtils.trim(identifier);
         Account account = accountRepository
-                .findByUsernameAndStatusNot(username, AccountStatus.DELETED)
+                .findByUsernameOrEmailAndStatusNot(normalizedIdentifier, AccountStatus.DELETED)
                 .orElseThrow(() -> new UsernameNotFoundException("Account not found"));
 
         return new CustomUserDetails(account);
-
     }
+
 
     public UserDetails loadUserByAccountId(Long accountId) throws UsernameNotFoundException {
         Account account = accountRepository
