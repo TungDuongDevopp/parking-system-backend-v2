@@ -6,7 +6,8 @@ import com.parkingsystem.modules.account.entity.enumerate.AccountStatus;
 public record AccountFilterRequest(
         String keyword,
         AccountStatus status,
-        Long roleId
+        Long roleId,
+        String roleName
 ) {
     public AccountFilterRequest {
         keyword = StringUtils.trimToNull(keyword);

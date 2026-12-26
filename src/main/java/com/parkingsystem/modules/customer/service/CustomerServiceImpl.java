@@ -25,7 +25,6 @@ import static com.parkingsystem.common.util.UserDetailUtil.getCurrentUserDetails
 
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class CustomerServiceImpl implements CustomerService {
 
     private final CustomerRepository customerRepository;
@@ -33,6 +32,7 @@ public class CustomerServiceImpl implements CustomerService {
     private final AuditorAware<Long> auditorProvider;
 
     @Override
+    @Transactional(readOnly = true)
     public CustomerResponse getById(Long id) {
         return customerMapper.toResponse(findNonDeletedCustomerOrThrow(id));
     }
@@ -49,25 +49,25 @@ public class CustomerServiceImpl implements CustomerService {
     public CustomerResponse create(CustomerRequest request, Account account) {
         String normalizedEmail = StringUtils.normalizeLower(request.email());
         String normalizedName = StringUtils.normalizeFullName(request.name());
-        String normalizedPhone = StringUtils.trimToNull(request.phone());
-
         if (customerRepository.existsByEmailAndRemovedAtIsNull(normalizedEmail)) {
             throw new ResourceDuplicateException("Email already exists");
         }
-        if (normalizedPhone != null && customerRepository.existsByPhoneAndRemovedAtIsNull(normalizedPhone)) {
+        if (request.phone() != null && customerRepository.existsByPhoneAndRemovedAtIsNull(request.phone())) {
             throw new ResourceDuplicateException("Phone already exists");
         }
 
         Customer customer = new Customer();
+
         customer.setAccount(account);
         customer.setEmail(normalizedEmail);
         customer.setName(normalizedName);
-        customer.setPhone(normalizedPhone);
+        customer.setPhone(request.phone());
         return customerMapper.toResponse(customerRepository.save(customer));
     }
 
     @Override
-    public Page<CustomerResponse> findAll(String keyword, Pageable pageable) {
+    @Transactional(readOnly = true)
+    public Page<CustomerResponse> getAll(String keyword, Pageable pageable) {
         Specification<Customer> spec = CustomerSpecification.notDeleted()
                 .and(CustomerSpecification.hasKeyword(keyword));
         return customerRepository.findAll(spec, pageable)
@@ -83,6 +83,7 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public CustomerResponse getMyProfile() {
         Long accountId = getCurrentUserDetails().getId();
         return customerMapper.toResponse(findNonDeletedCustomerByAccountIdOrThrow(accountId));

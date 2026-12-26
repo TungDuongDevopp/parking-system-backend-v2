@@ -25,7 +25,7 @@ public class RoleController {
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponse<RoleResponse>>> getAll(
             @RequestParam(required = false) String keyword,
-            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable
     ) {
         return ApiResponse.successPage(roleService.getAll(keyword, pageable));
     }

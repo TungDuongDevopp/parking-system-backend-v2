@@ -49,7 +49,7 @@ public class AccountServiceImpl implements AccountService {
     );
     @Override
     @Transactional(readOnly = true)
-    public AccountResponse findById(Long id) {
+    public AccountResponse getById(Long id) {
         return accountMapper.toResponse(findNonDeletedAccountOrThrow(id));
     }
 
@@ -135,13 +135,14 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<AccountResponse> findAll(Pageable pageable, AccountFilterRequest filter) {
+    public Page<AccountResponse> getAll(Pageable pageable, AccountFilterRequest filter) {
         Specification<Account> spec = AccountSpecification.notDeleted();
         if (filter != null) {
             spec = spec
                     .and(AccountSpecification.hasKeyword(filter.keyword()))
                     .and(AccountSpecification.hasStatus(filter.status()))
-                    .and(AccountSpecification.hasRoleId(filter.roleId()));
+                    .and(AccountSpecification.hasRoleId(filter.roleId()))
+                    .and(AccountSpecification.hasRoleName(filter.roleName()));
         }
         return accountRepository.findAll(spec, pageable)
                 .map(accountMapper::toResponse);
@@ -190,10 +191,25 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AccountResponse getMyAccount() {
         CustomUserDetails currentUser = getCurrentUserDetails();
         Account account = findNonDeletedAccountOrThrow(currentUser.getId());
         return accountMapper.toResponse(account);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Account getActiveStaffAccountOrThrow(Long accountId) {
+        Account account = findNonDeletedAccountOrThrow(accountId);
+        if(!account.getStatus().equals(AccountStatus.ACTIVE)) {
+            throw new InvalidRequestException("Account not found due to not active status");
+        }
+
+        if("STAFF".equalsIgnoreCase(account.getRole().getName()) && account.getRole().getRemovedAt() == null){
+            return account;
+        }
+        throw new InvalidRequestException("Account not found due to not STAFF role");
     }
 
     private Account findNonDeletedAccountOrThrow(Long id){

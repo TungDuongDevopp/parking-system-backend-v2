@@ -8,6 +8,7 @@ public record ChangeStatusRequest(
         @Positive(message = "Account id must be greater than zero")
         @NotNull(message = "Account id cannot be null")
         Long id,
+
         @NotNull(message = "Account status cannot be null")
         AccountStatus status
 ) {
