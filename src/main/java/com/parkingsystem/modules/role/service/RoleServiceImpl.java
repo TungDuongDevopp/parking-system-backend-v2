@@ -28,6 +28,8 @@ public class RoleServiceImpl  implements RoleService {
     private final RoleMapper roleMapper;
     private final AuditorAware<Long> auditorProvider;
 
+    @Transactional(readOnly = true)
+    @Override
     public Page<RoleResponse> getAll(String keyword, Pageable pageable) {
         Specification<Role> spec = RoleSpecification.notDeleted()
                 .and(RoleSpecification.hasKeyword(keyword));
@@ -35,11 +37,14 @@ public class RoleServiceImpl  implements RoleService {
                 .map(roleMapper::toResponse);
     }
 
+    @Transactional(readOnly = true)
+    @Override
     public RoleResponse getById(Long id) {
         return roleMapper.toResponse(findNonDeletedRoleOrThrow(id));
     }
 
     @Transactional
+    @Override
     public RoleResponse create(RoleRequest request) {
         String normalizedName = StringUtils.normalizeUpper(request.name());
         if (roleRepository.existsByNameIgnoreCaseAndRemovedAtIsNull(normalizedName)) {
@@ -53,6 +58,7 @@ public class RoleServiceImpl  implements RoleService {
     }
 
     @Transactional
+    @Override
     public RoleResponse update(Long id, RoleUpdateRequest request) {
         Role role = findNonDeletedRoleOrThrow(id);
 
@@ -72,6 +78,7 @@ public class RoleServiceImpl  implements RoleService {
     }
 
     @Transactional
+    @Override
     public void delete(Long id) {
         Role role = findNonDeletedRoleOrThrow(id);
         Long currentAccountId = auditorProvider.getCurrentAuditor().orElse(null);
@@ -82,6 +89,4 @@ public class RoleServiceImpl  implements RoleService {
         return roleRepository.findByIdAndRemovedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Role not found with id: " + id));
     }
-
-
 }

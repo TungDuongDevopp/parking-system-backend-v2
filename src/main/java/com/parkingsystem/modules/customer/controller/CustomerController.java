@@ -24,15 +24,21 @@ public class CustomerController {
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponse<CustomerResponse>>> getAll(
             @RequestParam(required = false) String keyword,
-            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable
     ){
-        return ApiResponse.successPage(customerService.findAll(keyword,pageable));
+        return ApiResponse.successPage(customerService.getAll(keyword,pageable));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<CustomerResponse>> getById(@PathVariable Long id) {
         return ApiResponse.success(customerService.getById(id));
+    }
+
+    @GetMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<ApiResponse<CustomerResponse>> getMyProfile() {
+        return ApiResponse.success(customerService.getMyProfile());
     }
 
     @PreAuthorize("hasRole('ADMIN')")
@@ -49,7 +55,7 @@ public class CustomerController {
     public ResponseEntity<ApiResponse<CustomerResponse>> changeProfile(
             @Valid @RequestBody CustomerUpdateRequest request
     ) {
-        return ApiResponse.success(customerService.changeProfile(request), "Updated successfully");
+        return ApiResponse.success(customerService.changeProfile(request), "Change profile successfully");
     }
 
     @PreAuthorize("hasRole('ADMIN')")

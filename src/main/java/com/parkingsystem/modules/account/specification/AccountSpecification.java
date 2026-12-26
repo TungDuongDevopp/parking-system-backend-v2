@@ -39,4 +39,12 @@ public final class AccountSpecification {
         }
         return (root, query, cb) -> cb.equal(root.get("role").get("id"), roleId);
     }
+
+    public static Specification<Account> hasRoleName(String roleName) {
+        String normalized = StringUtils.normalizeLower(roleName);
+        if (normalized == null || normalized.isEmpty()) {
+            return (root, query, cb) -> cb.conjunction();
+        }
+        return (root, query, cb) -> cb.equal(root.get("role").get("name"), normalized);
+    }
 }

@@ -39,18 +39,19 @@ public class Staff  extends AuditableEntity implements SoftDeletable {
     @Column(length = 20)
     private String phone;
 
+    @NotNull(message = "Gender can not be null")
     private Boolean gender;
 
     @Column(length = 255)
     private String address;
 
     @Column(nullable = false)
-    @NotNull(message = "hiredDate can not be null")
+    @NotNull(message = "Hired Date can not be null")
     private LocalDate hiredDate;
 
     private LocalDate dateOfBirth;
 
-    @NotNull(message = " Staff status can not be null")
+    @NotNull(message = "Staff status can not be null")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private StaffStatus status;
@@ -72,5 +73,5 @@ public class Staff  extends AuditableEntity implements SoftDeletable {
     private List<ParkingSession> checkOutSessions;
 
     @OneToMany(mappedBy = "reviewedBy")
-    private List<OcrResult> ocrResults =new ArrayList<>();
+    private List<OcrResult> ocrResults = new ArrayList<>();
 }

@@ -13,7 +13,7 @@ public interface CustomerService {
     CustomerResponse getById(Long id);
     CustomerResponse update(Long id, CustomerUpdateRequest request);
     CustomerResponse create(CustomerRequest request, Account account);
-    Page<CustomerResponse> findAll(String keyword, Pageable pageable);
+    Page<CustomerResponse> getAll(String keyword, Pageable pageable);
     void delete(Long id);
     CustomerResponse getMyProfile();
     CustomerResponse changeProfile(CustomerUpdateRequest request);
