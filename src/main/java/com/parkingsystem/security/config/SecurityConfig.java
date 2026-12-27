@@ -29,6 +29,39 @@ import java.util.List;
 @EnableMethodSecurity
 @EnableConfigurationProperties(JwtProperties.class)
 public class SecurityConfig {
+
+    private static final String[] PUBLIC_ENDPOINTS = {
+            "/api/v1/auth/login",
+            "/api/v1/auth/register",
+            "/api/v1/auth/refresh",
+            "/api/v1/auth/logout",
+            "/error"
+    };
+
+    private static final String[] AUTHENTICATED_ENDPOINTS = {
+            "/api/v1/accounts/me/**"
+    };
+
+    private static final String[] STAFF_ENDPOINTS = {
+            "/api/v1/staffs/me/**"
+    };
+
+    private static final String[] CUSTOMER_ENDPOINTS = {
+            "/api/v1/customers/me/**"
+    };
+
+    private static final String[] ADMIN_OR_STAFF_ENDPOINTS = {
+            "/api/v1/customers",
+            "/api/v1/customers/*"
+    };
+
+    private static final String[] ADMIN_ENDPOINTS = {
+            "/api/v1/roles/**",
+            "/api/v1/accounts/**",
+            "/api/v1/staffs/**",
+            "/api/v1/customers/**"
+    };
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -45,7 +78,12 @@ public class SecurityConfig {
                 )
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**", "/api/auth/**", "/error").permitAll()
+                        .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                        .requestMatchers(AUTHENTICATED_ENDPOINTS).authenticated()
+                        .requestMatchers(STAFF_ENDPOINTS).hasRole("STAFF")
+                        .requestMatchers(CUSTOMER_ENDPOINTS).hasRole("CUSTOMER")
+                        .requestMatchers(ADMIN_OR_STAFF_ENDPOINTS).hasAnyRole("ADMIN", "STAFF")
+                        .requestMatchers(ADMIN_ENDPOINTS).hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

@@ -15,8 +15,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RequiredArgsConstructor
-@RestController()
-@RequestMapping("api/v1/customers")
+@RestController
+@RequestMapping("/api/v1/customers")
 public class CustomerController {
     private final CustomerService customerService;
 
@@ -36,7 +36,7 @@ public class CustomerController {
     }
 
     @GetMapping("/me")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<ApiResponse<CustomerResponse>> getMyProfile() {
         return ApiResponse.success(customerService.getMyProfile());
     }
@@ -51,7 +51,7 @@ public class CustomerController {
     }
 
     @PreAuthorize("hasRole('CUSTOMER')")
-    @PatchMapping("/change-profile")
+    @PatchMapping("/me")
     public ResponseEntity<ApiResponse<CustomerResponse>> changeProfile(
             @Valid @RequestBody CustomerUpdateRequest request
     ) {
