@@ -71,7 +71,7 @@ public class AccountController {
         return ApiResponse.delete();
     }
 
-    @PatchMapping("/change-password")
+    @PatchMapping("/me/password")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<Void>> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
         accountService.changePassword(request);

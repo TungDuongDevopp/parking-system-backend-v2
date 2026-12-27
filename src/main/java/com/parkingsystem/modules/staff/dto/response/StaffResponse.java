@@ -9,7 +9,7 @@ public record StaffResponse(
         String name,
         String email,
         String phone,
-        Boolean gender,
+        String gender,
         String address,
         LocalDate hiredDate,
         LocalDate dateOfBirth,

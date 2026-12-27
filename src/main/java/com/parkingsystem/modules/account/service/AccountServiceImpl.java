@@ -209,7 +209,7 @@ public class AccountServiceImpl implements AccountService {
         if("STAFF".equalsIgnoreCase(account.getRole().getName()) && account.getRole().getRemovedAt() == null){
             return account;
         }
-        throw new InvalidRequestException("Account not found due to not STAFF role");
+        throw new InvalidRequestException("Account does not have STAFF role");
     }
 
     private Account findNonDeletedAccountOrThrow(Long id){
