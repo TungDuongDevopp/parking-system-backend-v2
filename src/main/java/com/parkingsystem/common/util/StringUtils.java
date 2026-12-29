@@ -3,10 +3,12 @@ package com.parkingsystem.common.util;
 import org.apache.commons.text.WordUtils;
 
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 public final class StringUtils {
 
     private static final Locale VI_LOCALE = Locale.forLanguageTag("vi-VN");
+    private static final Pattern MULTI_WHITESPACE = Pattern.compile("(?U)\\s+");
 
     private StringUtils() {
     }
@@ -23,6 +25,19 @@ public final class StringUtils {
         return stripped.isEmpty() ? null : stripped;
     }
 
+    public static String normalizeSpaces(String value) {
+        if (value == null) {
+            return null;
+        }
+        String stripped = value.strip();
+        return stripped.isEmpty() ? "" : MULTI_WHITESPACE.matcher(stripped).replaceAll(" ");
+    }
+
+    public static String normalizeSpacesToNull(String value) {
+        String normalized = normalizeSpaces(value);
+        return (normalized == null || normalized.isEmpty()) ? null : normalized;
+    }
+
     public static String normalizeLower(String value) {
         return value == null ? null : value.strip().toLowerCase(Locale.ROOT);
     }
@@ -32,11 +47,10 @@ public final class StringUtils {
     }
 
     public static String normalizeFullName(String value) {
-        String stripped = trimToNull(value);
-        if (stripped == null) {
+        String normalized = normalizeSpacesToNull(value);
+        if (normalized == null) {
             return null;
         }
-        String cleaned = stripped.replaceAll("(?U)\\s+", " ").toLowerCase(VI_LOCALE);
-        return WordUtils.capitalizeFully(cleaned);
+        return WordUtils.capitalizeFully(normalized.toLowerCase(VI_LOCALE));
     }
 }

@@ -19,7 +19,7 @@ public record CustomerRequest(
         String phone
 ) {
     public CustomerRequest {
-        name = StringUtils.trim(name);
+        name = StringUtils.normalizeSpaces(name);
         email = StringUtils.trim(email);
         phone = StringUtils.trimToNull(phone);
     }

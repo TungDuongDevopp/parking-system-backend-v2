@@ -47,11 +47,8 @@ public class StaffController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<StaffResponse>> create(
-            @RequestParam @Positive(message = "Account id must be greater than zero") Long accountId,
-            @Valid @RequestBody StaffRequest request
-    ) {
-        return ApiResponse.created(staffService.create(request, accountId));
+    public ResponseEntity<ApiResponse<StaffResponse>> create(@Valid @RequestBody StaffRequest request) {
+        return ApiResponse.created(staffService.create(request));
     }
 
     @PatchMapping("/{id}")
@@ -63,12 +60,13 @@ public class StaffController {
         return ApiResponse.success(staffService.update(request, id), "Updated successfully");
     }
 
-    @PatchMapping("/status")
+    @PatchMapping("/{id}/status")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<StaffResponse>> changeStatus(
+            @PathVariable @Positive(message = "Staff id must be greater than zero") Long id,
             @Valid @RequestBody ChangeStatusRequest request
     ) {
-        return ApiResponse.success(staffService.changeStatus(request), "Staff status updated successfully");
+        return ApiResponse.success(staffService.changeStatus(id, request), "Staff status updated successfully");
     }
 
     @PatchMapping("/me")

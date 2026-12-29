@@ -150,19 +150,19 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     @Transactional
-    public void changeStatus(ChangeStatusRequest request) {
+    public void changeStatus(Long id, ChangeStatusRequest request) {
         AccountStatus newStatus = request.status();
-        Account account = findNonDeletedAccountOrThrow(request.id());
+        Account account = findNonDeletedAccountOrThrow(id);
         AccountStatus currentStatus = account.getStatus();
 
         Set<AccountStatus> allowedTargets = ALLOWED_TRANSITIONS.get(currentStatus);
         if (allowedTargets == null || allowedTargets.isEmpty()) {
-            throw new InvalidRequestException(
+            throw new InvalidStateTransitionException(
                     "Account in status " + currentStatus + " cannot be changed via this endpoint"
             );
         }
         if (!allowedTargets.contains(newStatus)) {
-            throw new InvalidRequestException(
+            throw new InvalidStateTransitionException(
                     "Cannot change account status from " + currentStatus + " to " + newStatus
             );
         }

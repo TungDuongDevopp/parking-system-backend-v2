@@ -47,8 +47,11 @@ public enum ErrorCode {
     TOKEN_INVALID(
       HttpStatus.UNAUTHORIZED,
             "Token is invalid"
+    ),
+    STATE_INVALID(
+            HttpStatus.CONFLICT,
+            "State is invalid"
     );
-
     private final HttpStatus status;
     private final String message;
 }

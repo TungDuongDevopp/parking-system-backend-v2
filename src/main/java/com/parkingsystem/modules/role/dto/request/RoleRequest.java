@@ -12,7 +12,7 @@ public record RoleRequest(
         String description
 ) {
     public RoleRequest {
-        name = StringUtils.trim(name);
+        name = StringUtils.normalizeSpaces(name);
         description = StringUtils.trimToNull(description);
     }
 }

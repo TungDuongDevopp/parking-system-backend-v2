@@ -7,14 +7,17 @@ import com.parkingsystem.modules.role.dto.request.RoleUpdateRequest;
 import com.parkingsystem.modules.role.dto.response.RoleResponse;
 import com.parkingsystem.modules.role.service.RoleService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+@Validated
 @RestController
 @RequestMapping("/api/v1/roles")
 @PreAuthorize("hasRole('ADMIN')")
@@ -31,7 +34,9 @@ public class RoleController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<RoleResponse>> getById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<RoleResponse>> getById(
+            @PathVariable @Positive(message = "Role id must be greater than zero") Long id
+    ) {
         return ApiResponse.success(roleService.getById(id));
     }
 
@@ -42,14 +47,16 @@ public class RoleController {
 
     @PatchMapping("/{id}")
     public ResponseEntity<ApiResponse<RoleResponse>> update(
-            @PathVariable Long id,
+            @PathVariable @Positive(message = "Role id must be greater than zero") Long id,
             @Valid @RequestBody RoleUpdateRequest request
     ) {
         return ApiResponse.success(roleService.update(id, request), "Updated successfully");
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(
+            @PathVariable @Positive(message = "Role id must be greater than zero") Long id
+    ) {
         roleService.delete(id);
         return ApiResponse.delete();
     }

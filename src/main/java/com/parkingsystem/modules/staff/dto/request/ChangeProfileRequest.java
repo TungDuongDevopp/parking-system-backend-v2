@@ -26,7 +26,7 @@ public record ChangeProfileRequest(
 ) {
         public ChangeProfileRequest{
                 email = StringUtils.trim(email);
-                address = StringUtils.trim(address);
+                address = StringUtils.normalizeSpaces(address);
                 phone = StringUtils.trim(phone);
         }
 }

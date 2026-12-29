@@ -2,6 +2,7 @@ package com.parkingsystem.modules.parkingarea.dto.request;
 
 import com.parkingsystem.common.util.StringUtils;
 import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingAreaStatus;
+import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingAreaType;
 import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingMode;
 import com.parkingsystem.modules.vehicle.enumerate.VehicleType;
 
@@ -13,9 +14,10 @@ public record AreaFilterRequest(
         Integer maxCurrentOccupancy,
         ParkingAreaStatus status,
         ParkingMode parkingMode,
-        VehicleType vehicleType
+        VehicleType vehicleType,
+        ParkingAreaType areaType
 ) {
     public AreaFilterRequest{
-        keyword = StringUtils.trimToNull(keyword);
+        keyword = StringUtils.normalizeSpacesToNull(keyword);
     }
 }

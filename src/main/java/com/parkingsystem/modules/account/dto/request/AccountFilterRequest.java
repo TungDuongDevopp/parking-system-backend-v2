@@ -10,6 +10,6 @@ public record AccountFilterRequest(
         String roleName
 ) {
     public AccountFilterRequest {
-        keyword = StringUtils.trimToNull(keyword);
+        keyword = StringUtils.normalizeSpacesToNull(keyword);
     }
 }
