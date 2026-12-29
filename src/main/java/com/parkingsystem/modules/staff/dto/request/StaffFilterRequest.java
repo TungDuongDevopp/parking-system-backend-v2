@@ -15,6 +15,6 @@ public record StaffFilterRequest(
 
 ) {
     public StaffFilterRequest {
-        keyword = StringUtils.trimToNull(keyword);
+        keyword = StringUtils.normalizeSpacesToNull(keyword);
     }
 }

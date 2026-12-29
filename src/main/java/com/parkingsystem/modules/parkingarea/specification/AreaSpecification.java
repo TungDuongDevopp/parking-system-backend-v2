@@ -4,6 +4,7 @@ import com.parkingsystem.common.util.SpecificationUtils;
 import com.parkingsystem.common.util.StringUtils;
 import com.parkingsystem.modules.parkingarea.entity.ParkingArea;
 import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingAreaStatus;
+import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingAreaType;
 import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingMode;
 import com.parkingsystem.modules.vehicle.enumerate.VehicleType;
 import org.springframework.data.jpa.domain.Specification;
@@ -46,6 +47,13 @@ public final class AreaSpecification {
             return (root, query, cb) -> cb.conjunction();
         }
         return (root, query, cb) -> cb.equal(root.get("parkingMode"), parkingMode);
+    }
+
+    public static Specification<ParkingArea> hasAreaType(ParkingAreaType areaType) {
+        if (areaType == null) {
+            return (root, query, cb) -> cb.conjunction();
+        }
+        return (root, query, cb) -> cb.equal(root.get("areaType"), areaType);
     }
 
     public static Specification<ParkingArea> hasCapacityRange(Integer minCapacity, Integer maxCapacity) {

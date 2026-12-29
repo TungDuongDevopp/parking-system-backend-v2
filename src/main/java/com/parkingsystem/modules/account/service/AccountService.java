@@ -17,7 +17,7 @@ public interface AccountService {
     void deleteById(Long id);
     void deleteMe();
     Page<AccountResponse> getAll(Pageable pageable, AccountFilterRequest accountFilterRequest);
-    void changeStatus(ChangeStatusRequest changeStatusRequest);
+    void changeStatus(Long id, ChangeStatusRequest changeStatusRequest);
     void changePassword(ChangePasswordRequest changePasswordRequest);
     AccountResponse getMyAccount();
     Account getActiveStaffAccountOrThrow(Long accountId);

@@ -32,9 +32,9 @@ public record StaffUpdateRequest(
         LocalDate dateOfBirth
 ) {
     public StaffUpdateRequest{
-        name = StringUtils.trim(name);
+        name = StringUtils.normalizeSpaces(name);
         email = StringUtils.trim(email);
         phone = StringUtils.trim(phone);
-        address = StringUtils.trim(address);
+        address = StringUtils.normalizeSpaces(address);
     }
 }

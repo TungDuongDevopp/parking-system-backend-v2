@@ -6,14 +6,17 @@ import com.parkingsystem.modules.customer.dto.request.CustomerUpdateRequest;
 import com.parkingsystem.modules.customer.dto.response.CustomerResponse;
 import com.parkingsystem.modules.customer.service.CustomerService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+@Validated
 @RequiredArgsConstructor
 @RestController
 @RequestMapping("/api/v1/customers")
@@ -31,7 +34,9 @@ public class CustomerController {
 
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<CustomerResponse>> getById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<CustomerResponse>> getById(
+            @PathVariable @Positive(message = "Customer id must be greater than zero") Long id
+    ) {
         return ApiResponse.success(customerService.getById(id));
     }
 
@@ -44,7 +49,7 @@ public class CustomerController {
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}")
     public ResponseEntity<ApiResponse<CustomerResponse>> update(
-            @PathVariable Long id,
+            @PathVariable @Positive(message = "Customer id must be greater than zero") Long id,
             @Valid @RequestBody CustomerUpdateRequest request
     ) {
         return ApiResponse.success(customerService.update(id, request), "Updated successfully");
@@ -60,7 +65,9 @@ public class CustomerController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(
+            @PathVariable @Positive(message = "Customer id must be greater than zero") Long id
+    ) {
         customerService.delete(id);
         return ApiResponse.delete();
     }

@@ -1,6 +1,7 @@
 package com.parkingsystem.modules.staff.service;
 
 import com.parkingsystem.common.exception.InvalidRequestException;
+import com.parkingsystem.common.exception.InvalidStateTransitionException;
 import com.parkingsystem.common.exception.ResourceDuplicateException;
 import com.parkingsystem.common.exception.ResourceNotFoundException;
 import com.parkingsystem.common.util.StringUtils;
@@ -67,7 +68,8 @@ public class StaffServiceImpl  implements StaffService{
 
     @Override
     @Transactional
-    public StaffResponse create(StaffRequest staffRequest, Long accountId) {
+    public StaffResponse create(StaffRequest staffRequest) {
+        Long accountId = staffRequest.accountId();
         Account account = accountService.getActiveStaffAccountOrThrow(accountId);
         if(staffRepository.existsByAccountIdAndRemovedAtIsNull(accountId)){
             throw new ResourceDuplicateException("Account with id " + accountId + " already exists staff profile");
@@ -121,8 +123,8 @@ public class StaffServiceImpl  implements StaffService{
 
     @Override
     @Transactional
-    public StaffResponse changeStatus(ChangeStatusRequest changeStatusRequest) {
-        Staff staff = findNonDeletedStaffOrThrow(changeStatusRequest.id());
+    public StaffResponse changeStatus(Long id, ChangeStatusRequest changeStatusRequest) {
+        Staff staff = findNonDeletedStaffOrThrow(id);
         staff.setStatus(changeStatusRequest.status());
         return staffMapper.toResponse(staffRepository.save(staff));
     }

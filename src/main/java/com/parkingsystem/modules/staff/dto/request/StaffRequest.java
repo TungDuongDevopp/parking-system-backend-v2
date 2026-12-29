@@ -29,13 +29,17 @@ public record StaffRequest(
         LocalDate hiredDate,
 
         @Past(message = "Date Of Birth must be in the past")
-        LocalDate dateOfBirth
+        LocalDate dateOfBirth,
+
+        @NotNull(message = "Account id can not be null")
+        @Positive(message = "Account id must be greater than zero")
+        Long accountId
 
 ) {
     public StaffRequest {
-        name = StringUtils.trim(name);
+        name = StringUtils.normalizeSpaces(name);
         email = StringUtils.trim(email);
         phone = StringUtils.trimToNull(phone);
-        address = StringUtils.trimToNull(address);
+        address = StringUtils.normalizeSpacesToNull(address);
     }
 }

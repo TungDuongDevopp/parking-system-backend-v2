@@ -39,7 +39,8 @@ public class SecurityConfig {
     };
 
     private static final String[] AUTHENTICATED_ENDPOINTS = {
-            "/api/v1/accounts/me/**"
+            "/api/v1/accounts/me/**",
+            "/api/v1/areas/available/**"
     };
 
     private static final String[] STAFF_ENDPOINTS = {
@@ -59,7 +60,8 @@ public class SecurityConfig {
             "/api/v1/roles/**",
             "/api/v1/accounts/**",
             "/api/v1/staffs/**",
-            "/api/v1/customers/**"
+            "/api/v1/customers/**",
+            "/api/v1/areas/**"
     };
 
     @Bean

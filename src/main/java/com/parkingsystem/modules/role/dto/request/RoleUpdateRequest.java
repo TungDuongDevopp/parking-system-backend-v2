@@ -13,7 +13,7 @@ public record RoleUpdateRequest(
         String description
 ) {
     public RoleUpdateRequest {
-        name = StringUtils.trim(name);
+        name = StringUtils.normalizeSpaces(name);
         description = StringUtils.trim(description);
     }
 }

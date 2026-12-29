@@ -2,6 +2,7 @@ package com.parkingsystem.modules.parkingarea.dto.request;
 
 
 import com.parkingsystem.common.util.StringUtils;
+import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingAreaType;
 import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingMode;
 import com.parkingsystem.modules.vehicle.enumerate.VehicleType;
 import jakarta.validation.constraints.*;
@@ -16,7 +17,8 @@ public record AreaRequest(
         String name,
 
         @Positive(message = "Capacity must be greater than zero")
-        int capacity,
+        @NotNull(message = "Capacity can not be null")
+        Integer capacity,
 
         @NotBlank(message = "Location can not be blank")
         @Size(max = 255 ,message = "Location maximum 255 characters")
@@ -29,13 +31,16 @@ public record AreaRequest(
         ParkingMode parkingMode,
 
         @NotNull(message = "Vehicle Type can not be null")
-        VehicleType vehicleType
+        VehicleType vehicleType,
+
+        @NotNull(message = "Area Type can not be null")
+        ParkingAreaType areaType
 
 ) {
     public AreaRequest{
-        parkingCode = StringUtils.trim(parkingCode);
-        name = StringUtils.trim(name);
-        location = StringUtils.trim(location);
+        parkingCode = StringUtils.normalizeSpaces(parkingCode);
+        name = StringUtils.normalizeSpaces(name);
+        location = StringUtils.normalizeSpaces(location);
         description = StringUtils.trimToNull(description);
     }
 }

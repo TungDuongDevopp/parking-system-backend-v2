@@ -9,10 +9,10 @@ import org.springframework.data.domain.Pageable;
 public interface StaffService {
     StaffResponse getById(Long id);
     Page<StaffResponse> getAll(Pageable pageable, StaffFilterRequest request);
-    StaffResponse create(StaffRequest staffRequest,Long accountId);
+    StaffResponse create(StaffRequest staffRequest);
     StaffResponse update(StaffUpdateRequest request, Long id);
     void delete(Long id);
-    StaffResponse changeStatus(ChangeStatusRequest changeStatusRequest);
+    StaffResponse changeStatus(Long id, ChangeStatusRequest changeStatusRequest);
     StaffResponse changeProfile(ChangeProfileRequest changeProfileRequest);
     StaffResponse getMyProfile();
 }
