@@ -2,7 +2,7 @@ package com.parkingsystem.modules.quotation.entity;
 
 import com.parkingsystem.modules.basemodel.AuditableEntity;
 import com.parkingsystem.modules.basemodel.SoftDeletable;
-import com.parkingsystem.modules.parkingarea.entity.enumerate.VehicleType;
+import com.parkingsystem.modules.vehicle.enumerate.VehicleType;
 import com.parkingsystem.modules.quotation.entity.enumerate.DurationUnit;
 import com.parkingsystem.modules.subscription.entity.Subscription;
 import jakarta.persistence.*;

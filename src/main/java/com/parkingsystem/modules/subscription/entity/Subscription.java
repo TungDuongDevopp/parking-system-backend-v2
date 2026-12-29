@@ -7,7 +7,7 @@ import com.parkingsystem.modules.parkingsession.entity.ParkingSession;
 import com.parkingsystem.modules.payment.entity.Payment;
 import com.parkingsystem.modules.quotation.entity.Quotation;
 import com.parkingsystem.modules.subscription.entity.enumerate.SubscriptionStatus;
-import com.parkingsystem.modules.subscriptionplate.entity.SubscriptionPlate;
+import com.parkingsystem.modules.vehicle.entity.Vehicle;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -57,7 +57,7 @@ public class Subscription extends AuditableEntity {
     private Quotation quotation;
 
     @OneToMany(mappedBy = "subscription")
-    private List<SubscriptionPlate> subscriptionPlates = new ArrayList<>();
+    private List<Vehicle> vehicles = new ArrayList<>();
 
     @OneToMany(mappedBy = "subscription")
     private List<Payment> payments = new ArrayList<>();
