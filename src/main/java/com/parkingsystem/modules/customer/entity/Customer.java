@@ -8,6 +8,7 @@ import com.parkingsystem.modules.feedback.entity.Feedback;
 import com.parkingsystem.modules.parkingsession.entity.ParkingSession;
 import com.parkingsystem.modules.reservation.entity.Reservation;
 import com.parkingsystem.modules.subscription.entity.Subscription;
+import com.parkingsystem.modules.vehicle.entity.Vehicle;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -58,5 +59,8 @@ public class Customer extends AuditableEntity implements SoftDeletable {
 
     @OneToMany(mappedBy = "customer")
     private List<Feedback> feedbacks = new ArrayList<>();
+
+    @OneToMany(mappedBy = "customer")
+    private List<Vehicle> vehicles = new ArrayList<>();
 
 }

@@ -3,8 +3,9 @@ package com.parkingsystem.modules.parkingarea.entity;
 import com.parkingsystem.modules.basemodel.AuditableEntity;
 import com.parkingsystem.modules.basemodel.SoftDeletable;
 import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingAreaStatus;
+import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingAreaType;
 import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingMode;
-import com.parkingsystem.modules.parkingarea.entity.enumerate.VehicleType;
+import com.parkingsystem.modules.vehicle.enumerate.VehicleType;
 import com.parkingsystem.modules.parkingsession.entity.ParkingSession;
 import com.parkingsystem.modules.parkingspot.entity.ParkingSpot;
 import com.parkingsystem.modules.reservation.entity.Reservation;
@@ -39,6 +40,7 @@ public class ParkingArea extends AuditableEntity implements SoftDeletable {
     private int capacity;
 
     @PositiveOrZero(message = "Current occupancy must be greater than or equal to zero")
+    @Column(name = "current_occupancy")
     private int currentOccupancy;
 
     @Column(nullable = false,length = 255)
@@ -54,14 +56,19 @@ public class ParkingArea extends AuditableEntity implements SoftDeletable {
     private ParkingAreaStatus status;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, name = "parking_mode")
     @NotNull(message = "Parking mode can not be null")
     private ParkingMode parkingMode;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, name = "vehicle_type")
     @NotNull(message = "VehicleType can not be null")
     private VehicleType vehicleType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, name = "area_type")
+    @NotNull(message = "Area type can not be null")
+    private ParkingAreaType areaType;
 
     @Column(name = "removed_at")
     private Instant removedAt;
@@ -70,10 +77,10 @@ public class ParkingArea extends AuditableEntity implements SoftDeletable {
     private Long removedBy;
 
     @OneToMany(mappedBy = "parkingArea")
-    private List<ParkingSpot> parkingSpots =new ArrayList<>();
+    private List<ParkingSpot> parkingSpots = new ArrayList<>();
 
     @OneToMany(mappedBy = "parkingArea")
-    private List<Reservation> reservations= new ArrayList<>();
+    private List<Reservation> reservations = new ArrayList<>();
 
     @OneToMany(mappedBy = "parkingArea")
     private List<ParkingSession> parkingSessions= new ArrayList<>();

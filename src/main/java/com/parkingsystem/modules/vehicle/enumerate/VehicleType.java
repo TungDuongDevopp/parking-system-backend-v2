@@ -1,4 +1,4 @@
-package com.parkingsystem.modules.parkingarea.entity.enumerate;
+package com.parkingsystem.modules.vehicle.enumerate;
 
 public enum VehicleType {
     BICYCLE,
