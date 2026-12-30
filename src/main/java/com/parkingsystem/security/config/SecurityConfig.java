@@ -6,6 +6,7 @@ import com.parkingsystem.security.jwt.JwtAuthenticationFilter;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -40,7 +41,8 @@ public class SecurityConfig {
 
     private static final String[] AUTHENTICATED_ENDPOINTS = {
             "/api/v1/accounts/me/**",
-            "/api/v1/areas/available/**"
+            "/api/v1/areas/available/**",
+            "/api/v1/spots/available/**"
     };
 
     private static final String[] STAFF_ENDPOINTS = {
@@ -53,7 +55,9 @@ public class SecurityConfig {
 
     private static final String[] ADMIN_OR_STAFF_ENDPOINTS = {
             "/api/v1/customers",
-            "/api/v1/customers/*"
+            "/api/v1/customers/*",
+            "/api/v1/spots/*",
+            "/api/v1/spots"
     };
 
     private static final String[] ADMIN_ENDPOINTS = {
@@ -61,7 +65,8 @@ public class SecurityConfig {
             "/api/v1/accounts/**",
             "/api/v1/staffs/**",
             "/api/v1/customers/**",
-            "/api/v1/areas/**"
+            "/api/v1/areas/**",
+            "/api/v1/spots/**"
     };
 
     @Bean
@@ -84,7 +89,7 @@ public class SecurityConfig {
                         .requestMatchers(AUTHENTICATED_ENDPOINTS).authenticated()
                         .requestMatchers(STAFF_ENDPOINTS).hasRole("STAFF")
                         .requestMatchers(CUSTOMER_ENDPOINTS).hasRole("CUSTOMER")
-                        .requestMatchers(ADMIN_OR_STAFF_ENDPOINTS).hasAnyRole("ADMIN", "STAFF")
+                        .requestMatchers(HttpMethod.GET, ADMIN_OR_STAFF_ENDPOINTS).hasAnyRole("ADMIN", "STAFF")
                         .requestMatchers(ADMIN_ENDPOINTS).hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )

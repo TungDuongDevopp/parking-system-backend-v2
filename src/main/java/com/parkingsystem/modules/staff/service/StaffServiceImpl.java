@@ -36,11 +36,7 @@ public class StaffServiceImpl  implements StaffService{
     private final StaffMapper staffMapper;
     private final AuditorAware<Long> auditorProvider;
     private final AccountService accountService;
-    @Transactional(readOnly = true)
-    @Override
-    public StaffResponse getById(Long id) {
-        return staffMapper.toResponse(findNonDeletedStaffOrThrow(id));
-    }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -64,6 +60,20 @@ public class StaffServiceImpl  implements StaffService{
         }
         return staffRepository.findAll(spec,pageable).map(staffMapper::toResponse);
 
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public StaffResponse getById(Long id) {
+        return staffMapper.toResponse(findNonDeletedStaffOrThrow(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StaffResponse getMyProfile() {
+        Long accountId = getCurrentUserDetails().getId();
+        Staff currentStaff = findNonDeletedStaffByAccountIdOrThrow(accountId);
+        return staffMapper.toResponse(currentStaff);
     }
 
     @Override
@@ -115,17 +125,11 @@ public class StaffServiceImpl  implements StaffService{
 
     @Override
     @Transactional
-    public void delete(Long id) {
-        Staff staff = findNonDeletedStaffOrThrow(id);
-        Long currentAccountId = auditorProvider.getCurrentAuditor().orElse(null);
-        staff.softDelete(currentAccountId);
-    }
-
-    @Override
-    @Transactional
     public StaffResponse changeStatus(Long id, ChangeStatusRequest changeStatusRequest) {
         Staff staff = findNonDeletedStaffOrThrow(id);
-        staff.setStatus(changeStatusRequest.status());
+        if(staff.getStatus() != changeStatusRequest.status()) {
+            staff.setStatus(changeStatusRequest.status());
+        }
         return staffMapper.toResponse(staffRepository.save(staff));
     }
 
@@ -139,16 +143,19 @@ public class StaffServiceImpl  implements StaffService{
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public StaffResponse getMyProfile() {
-        Long accountId = getCurrentUserDetails().getId();
-        Staff currentStaff = findNonDeletedStaffByAccountIdOrThrow(accountId);
-        return staffMapper.toResponse(currentStaff);
+    @Transactional
+    public void delete(Long id) {
+        Staff staff = findNonDeletedStaffOrThrow(id);
+        Long currentAccountId = auditorProvider.getCurrentAuditor().orElse(null);
+        staff.softDelete(currentAccountId);
     }
+
+    //======================================================== HELPER ==================================================
 
     private Staff findNonDeletedStaffOrThrow(Long id){
         return staffRepository.findByIdAndRemovedAtIsNull(id).orElseThrow(()-> new ResourceNotFoundException("Staff not found with id: "+id));
     }
+
     private Staff findNonDeletedStaffByAccountIdOrThrow(Long id){
         return staffRepository.findByAccountIdAndRemovedAtIsNull(id).orElseThrow(()-> new ResourceNotFoundException("Staff not found with account id: "+id));
     }

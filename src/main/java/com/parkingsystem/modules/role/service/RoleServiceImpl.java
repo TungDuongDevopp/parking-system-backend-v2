@@ -85,6 +85,8 @@ public class RoleServiceImpl  implements RoleService {
         role.softDelete(currentAccountId);
     }
 
+    //======================================================== HELPER ==================================================
+
     private Role findNonDeletedRoleOrThrow(Long id) {
         return roleRepository.findByIdAndRemovedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Role not found with id: " + id));
