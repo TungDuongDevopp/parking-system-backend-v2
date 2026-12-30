@@ -34,7 +34,7 @@ public class ParkingAreaController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<PageResponse<AreaResponse>>> getAll(
             @ModelAttribute AreaFilterRequest filter,
-            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable
     ) {
         return ApiResponse.successPage(areaService.getAll(pageable, filter));
     }
@@ -51,7 +51,7 @@ public class ParkingAreaController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<PageResponse<AvailableAreaResponse>>> getAllAvailable(
             @ModelAttribute AvailableAreaFilterRequest filter,
-            @PageableDefault(size = 10, sort = "id", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable
     ) {
         return ApiResponse.successPage(areaService.getAllAvailable(pageable, filter));
     }

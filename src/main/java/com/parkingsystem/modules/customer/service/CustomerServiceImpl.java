@@ -33,16 +33,26 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     @Transactional(readOnly = true)
+    public Page<CustomerResponse> getAll(String keyword, Pageable pageable) {
+        Specification<Customer> spec = CustomerSpecification.notDeleted()
+                .and(CustomerSpecification.hasKeyword(keyword));
+        return customerRepository.findAll(spec, pageable)
+                .map(customerMapper::toResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public CustomerResponse getById(Long id) {
         return customerMapper.toResponse(findNonDeletedCustomerOrThrow(id));
     }
 
     @Override
-    @Transactional
-    public CustomerResponse update(Long id, CustomerUpdateRequest request) {
-        Customer customer = findNonDeletedCustomerOrThrow(id);
-        return applyUpdate(customer, request);
+    @Transactional(readOnly = true)
+    public CustomerResponse getMyProfile() {
+        Long accountId = getCurrentUserDetails().getId();
+        return customerMapper.toResponse(findNonDeletedCustomerByAccountIdOrThrow(accountId));
     }
+
 
     @Override
     @Transactional
@@ -66,27 +76,10 @@ public class CustomerServiceImpl implements CustomerService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public Page<CustomerResponse> getAll(String keyword, Pageable pageable) {
-        Specification<Customer> spec = CustomerSpecification.notDeleted()
-                .and(CustomerSpecification.hasKeyword(keyword));
-        return customerRepository.findAll(spec, pageable)
-                .map(customerMapper::toResponse);
-    }
-
-    @Override
     @Transactional
-    public void delete(Long id) {
+    public CustomerResponse update(Long id, CustomerUpdateRequest request) {
         Customer customer = findNonDeletedCustomerOrThrow(id);
-        Long currentAccountId = auditorProvider.getCurrentAuditor().orElse(null);
-        customer.softDelete(currentAccountId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public CustomerResponse getMyProfile() {
-        Long accountId = getCurrentUserDetails().getId();
-        return customerMapper.toResponse(findNonDeletedCustomerByAccountIdOrThrow(accountId));
+        return applyUpdate(customer, request);
     }
 
     @Override
@@ -97,6 +90,15 @@ public class CustomerServiceImpl implements CustomerService {
         return applyUpdate(customer, request);
     }
 
+    @Override
+    @Transactional
+    public void delete(Long id) {
+        Customer customer = findNonDeletedCustomerOrThrow(id);
+        Long currentAccountId = auditorProvider.getCurrentAuditor().orElse(null);
+        customer.softDelete(currentAccountId);
+    }
+
+    //======================================================== HELPER ==================================================
     private CustomerResponse applyUpdate(Customer customer, CustomerUpdateRequest request) {
         if (request.name() != null) {
             customer.setName(StringUtils.normalizeFullName(request.name()));

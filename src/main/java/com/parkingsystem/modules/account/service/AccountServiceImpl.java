@@ -49,8 +49,45 @@ public class AccountServiceImpl implements AccountService {
     );
     @Override
     @Transactional(readOnly = true)
+    public Page<AccountResponse> getAll(Pageable pageable, AccountFilterRequest filter) {
+        Specification<Account> spec = AccountSpecification.notDeleted();
+        if (filter != null) {
+            spec = spec
+                    .and(AccountSpecification.hasKeyword(filter.keyword()))
+                    .and(AccountSpecification.hasStatus(filter.status()))
+                    .and(AccountSpecification.hasRoleId(filter.roleId()))
+                    .and(AccountSpecification.hasRoleName(filter.roleName()));
+        }
+        return accountRepository.findAll(spec, pageable)
+                .map(accountMapper::toResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public AccountResponse getById(Long id) {
         return accountMapper.toResponse(findNonDeletedAccountOrThrow(id));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public AccountResponse getMyAccount() {
+        CustomUserDetails currentUser = getCurrentUserDetails();
+        Account account = findNonDeletedAccountOrThrow(currentUser.getId());
+        return accountMapper.toResponse(account);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Account getActiveStaffAccountOrThrow(Long accountId) {
+        Account account = findNonDeletedAccountOrThrow(accountId);
+        if(!account.getStatus().equals(AccountStatus.ACTIVE)) {
+            throw new InvalidRequestException("Account not found due to not active status");
+        }
+
+        if("STAFF".equalsIgnoreCase(account.getRole().getName()) && account.getRole().getRemovedAt() == null){
+            return account;
+        }
+        throw new InvalidRequestException("Account does not have STAFF role");
     }
 
     @Override
@@ -84,68 +121,6 @@ public class AccountServiceImpl implements AccountService {
                 savedAccount
         );
         return accountMapper.toResponse(savedAccount);
-    }
-
-    @Override
-    @Transactional
-    public void deleteById(Long id) {
-        Long currentAdminId = getCurrentUserDetails().getId();
-        Account targetAccount = findNonDeletedAccountOrThrow(id);
-        targetAccount.setStatus(AccountStatus.DELETED);
-        refreshTokenService.revokeAllTokensByAccountId(targetAccount.getId(), currentAdminId);
-        accountRepository.save(targetAccount);
-    }
-
-    @Override
-    @Transactional
-    public void deleteMe() {
-        CustomUserDetails currentUser = getCurrentUserDetails();
-        Account account = findNonDeletedAccountOrThrow(currentUser.getId());
-
-        boolean isCustomer = "CUSTOMER".equalsIgnoreCase(account.getRole().getName());
-        if (!isCustomer) {
-            throw new ForbiddenException("Only customer accounts are allowed to self-delete");
-        }
-
-        account.setStatus(AccountStatus.DELETED);
-        refreshTokenService.revokeAllTokensByAccountId(account.getId());
-        accountRepository.save(account);
-    }
-    private Account initialAccount(String username, String password, String email) {
-        String normalizedUsername = StringUtils.trim(username);
-        String normalizedEmail = StringUtils.normalizeLower(email);
-
-        if (normalizedUsername != null && normalizedUsername.contains("@")) {
-            throw new InvalidRequestException("Username cannot be an email");
-        }
-        if (accountRepository.existsByEmailAndStatusNot(normalizedEmail, AccountStatus.DELETED)) {
-            throw new ResourceDuplicateException("Email already in use");
-        }
-        if (accountRepository.existsByUsernameAndStatusNot(normalizedUsername, AccountStatus.DELETED)) {
-            throw new ResourceDuplicateException("Username already in use");
-        }
-
-        Account account = new Account();
-        account.setUsername(normalizedUsername);
-        account.setPassword(passwordEncoder.encode(password));
-        account.setEmail(normalizedEmail);
-        account.setStatus(AccountStatus.ACTIVE);
-        return account;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Page<AccountResponse> getAll(Pageable pageable, AccountFilterRequest filter) {
-        Specification<Account> spec = AccountSpecification.notDeleted();
-        if (filter != null) {
-            spec = spec
-                    .and(AccountSpecification.hasKeyword(filter.keyword()))
-                    .and(AccountSpecification.hasStatus(filter.status()))
-                    .and(AccountSpecification.hasRoleId(filter.roleId()))
-                    .and(AccountSpecification.hasRoleName(filter.roleName()));
-        }
-        return accountRepository.findAll(spec, pageable)
-                .map(accountMapper::toResponse);
     }
 
     @Override
@@ -189,31 +164,58 @@ public class AccountServiceImpl implements AccountService {
         account.setPassword(passwordEncoder.encode(newPassword));
         refreshTokenService.revokeAllTokensByAccountId(account.getId());
     }
+    @Override
+    @Transactional
+    public void deleteById(Long id) {
+        Long currentAdminId = getCurrentUserDetails().getId();
+        Account targetAccount = findNonDeletedAccountOrThrow(id);
+        targetAccount.setStatus(AccountStatus.DELETED);
+        refreshTokenService.revokeAllTokensByAccountId(targetAccount.getId(), currentAdminId);
+        accountRepository.save(targetAccount);
+    }
 
     @Override
-    @Transactional(readOnly = true)
-    public AccountResponse getMyAccount() {
+    @Transactional
+    public void deleteMe() {
         CustomUserDetails currentUser = getCurrentUserDetails();
         Account account = findNonDeletedAccountOrThrow(currentUser.getId());
-        return accountMapper.toResponse(account);
-    }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Account getActiveStaffAccountOrThrow(Long accountId) {
-        Account account = findNonDeletedAccountOrThrow(accountId);
-        if(!account.getStatus().equals(AccountStatus.ACTIVE)) {
-            throw new InvalidRequestException("Account not found due to not active status");
+        boolean isCustomer = "CUSTOMER".equalsIgnoreCase(account.getRole().getName());
+        if (!isCustomer) {
+            throw new ForbiddenException("Only customer accounts are allowed to self-delete");
         }
 
-        if("STAFF".equalsIgnoreCase(account.getRole().getName()) && account.getRole().getRemovedAt() == null){
-            return account;
-        }
-        throw new InvalidRequestException("Account does not have STAFF role");
+        account.setStatus(AccountStatus.DELETED);
+        refreshTokenService.revokeAllTokensByAccountId(account.getId());
+        accountRepository.save(account);
     }
+
+    //======================================================== HELPER ==================================================
 
     private Account findNonDeletedAccountOrThrow(Long id){
         return accountRepository.findByIdAndStatusNot(id, AccountStatus.DELETED).orElseThrow(()-> new ResourceNotFoundException("Account not found with id: "+id));
+    }
+
+    private Account initialAccount(String username, String password, String email) {
+        String normalizedUsername = StringUtils.trim(username);
+        String normalizedEmail = StringUtils.normalizeLower(email);
+
+        if (normalizedUsername != null && normalizedUsername.contains("@")) {
+            throw new InvalidRequestException("Username cannot be an email");
+        }
+        if (accountRepository.existsByEmailAndStatusNot(normalizedEmail, AccountStatus.DELETED)) {
+            throw new ResourceDuplicateException("Email already in use");
+        }
+        if (accountRepository.existsByUsernameAndStatusNot(normalizedUsername, AccountStatus.DELETED)) {
+            throw new ResourceDuplicateException("Username already in use");
+        }
+
+        Account account = new Account();
+        account.setUsername(normalizedUsername);
+        account.setPassword(passwordEncoder.encode(password));
+        account.setEmail(normalizedEmail);
+        account.setStatus(AccountStatus.ACTIVE);
+        return account;
     }
 
 }

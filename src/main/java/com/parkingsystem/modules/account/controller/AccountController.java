@@ -30,7 +30,7 @@ public class AccountController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<PageResponse<AccountResponse>>> findAll(
             @ModelAttribute AccountFilterRequest filter,
-            @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable
     ) {
         return ApiResponse.successPage(accountService.getAll(pageable, filter));
     }

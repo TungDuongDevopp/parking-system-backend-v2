@@ -36,6 +36,7 @@ public class AuthService {
     private final AccountService accountService;
     private final RefreshTokenService refreshTokenService;
 
+    @Transactional
     public AccountResponse register(RegisterRequest request) {
         return accountService.register(request);
     }
@@ -99,6 +100,8 @@ public class AuthService {
         }
         refreshTokenService.revokeAllTokensByAccountId(userDetails.getId());
     }
+
+    //======================================================== HELPER ==================================================
 
     private String truncateDeviceInfo(String deviceInfo) {
         if (deviceInfo == null || deviceInfo.isBlank()) {

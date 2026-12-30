@@ -15,6 +15,7 @@ import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingMode;
 import com.parkingsystem.modules.parkingarea.mapper.AreaMapper;
 import com.parkingsystem.modules.parkingarea.repository.AreaRepository;
 import com.parkingsystem.modules.parkingarea.specification.AreaSpecification;
+import com.parkingsystem.modules.parkingspot.repository.SpotRepository;
 import com.parkingsystem.modules.vehicle.enumerate.VehicleType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.AuditorAware;
@@ -33,8 +34,54 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class AreaServiceImpl implements AreaService {
     private final AreaRepository areaRepository;
+    private final SpotRepository spotRepository;
     private final AreaMapper areaMapper;
     private final AuditorAware<Long> auditorAware;
+
+    private static final Map<ParkingMode, Set<VehicleType>> ALLOWED_PLACE = Map.of(
+            ParkingMode.INDIVIDUAL, EnumSet.of(VehicleType.CAR),
+            ParkingMode.CAPACITY, EnumSet.of(VehicleType.BICYCLE, VehicleType.MOTORCYCLE, VehicleType.ELECTRIC_BICYCLE, VehicleType.ELECTRIC_MOTORCYCLE)
+    );
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<AreaResponse> getAll(Pageable pageable, AreaFilterRequest request) {
+        Specification<ParkingArea> spec = AreaSpecification.notDeleted();
+        if (request != null) {
+            spec = spec.and(buildCommonFilterSpec(
+                    request.keyword(),
+                    request.minCapacity(),
+                    request.maxCapacity(),
+                    request.minCurrentOccupancy(),
+                    request.maxCurrentOccupancy(),
+                    request.parkingMode(),
+                    request.vehicleType(),
+                    request.areaType()
+            )).and(AreaSpecification.hasStatus(request.status()));
+        }
+        return areaRepository.findAll(spec, pageable).map(areaMapper::toResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<AvailableAreaResponse> getAllAvailable(Pageable pageable, AvailableAreaFilterRequest request) {
+        Specification<ParkingArea> spec = AreaSpecification.notDeleted()
+                .and(AreaSpecification.hasStatus(ParkingAreaStatus.ACTIVE));
+        if (request != null) {
+            spec = spec.and(buildCommonFilterSpec(
+                    request.keyword(),
+                    request.minCapacity(),
+                    request.maxCapacity(),
+                    request.minCurrentOccupancy(),
+                    request.maxCurrentOccupancy(),
+                    request.parkingMode(),
+                    request.vehicleType(),
+                    request.areaType()
+            ));
+        }
+        return areaRepository.findAll(spec, pageable).map(areaMapper::toAvailableResponse);
+    }
+
     @Transactional(readOnly = true)
     @Override
     public AreaResponse getById(Long id) {
@@ -48,10 +95,7 @@ public class AreaServiceImpl implements AreaService {
                 .orElseThrow(() -> new ResourceNotFoundException("Parking area not found with id " + id));
         return areaMapper.toAvailableResponse(area);
     }
-    private static final Map<ParkingMode, Set<VehicleType>> ALLOWED_PLACE = Map.of(
-            ParkingMode.INDIVIDUAL, EnumSet.of(VehicleType.CAR),
-            ParkingMode.CAPACITY, EnumSet.of(VehicleType.BICYCLE, VehicleType.MOTORCYCLE, VehicleType.ELECTRIC_BICYCLE, VehicleType.ELECTRIC_MOTORCYCLE)
-    );
+
     @Override
     @Transactional
     public AreaResponse create(AreaRequest request) {
@@ -122,53 +166,34 @@ public class AreaServiceImpl implements AreaService {
 
     @Override
     @Transactional
+    public AreaResponse changeStatus(Long id, ChangeStatusRequest request) {
+        ParkingArea parkingArea = findNonDeletedAreaByIdOrThrow(id);
+        if(parkingArea.getCurrentOccupancy() > 0){
+            throw new InvalidStateTransitionException("Cannot deactivate because it is currently using.");
+        }
+        if(parkingArea.getStatus() != request.status()){
+            parkingArea.setStatus(request.status());
+        }
+
+        return areaMapper.toResponse(areaRepository.save(parkingArea));
+    }
+
+    @Override
+    @Transactional
     public void delete(Long id) {
         ParkingArea parkingArea = findNonDeletedAreaByIdOrThrow(id);
         if(parkingArea.getStatus() == ParkingAreaStatus.ACTIVE){
             throw new InvalidRequestException("Cannot delete while the parking area is active");
         }
+        if(spotRepository.existsByParkingAreaIdAndRemovedAtIsNull(parkingArea.getId())) {
+            throw new InvalidRequestException("Cannot delete while the parking area has spots");
+        }
         Long currentAuditor = auditorAware.getCurrentAuditor().orElse(null);
         parkingArea.softDelete(currentAuditor);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Page<AreaResponse> getAll(Pageable pageable, AreaFilterRequest request) {
-        Specification<ParkingArea> spec = AreaSpecification.notDeleted();
-        if (request != null) {
-            spec = spec.and(buildCommonFilterSpec(
-                    request.keyword(),
-                    request.minCapacity(),
-                    request.maxCapacity(),
-                    request.minCurrentOccupancy(),
-                    request.maxCurrentOccupancy(),
-                    request.parkingMode(),
-                    request.vehicleType(),
-                    request.areaType()
-            )).and(AreaSpecification.hasStatus(request.status()));
-        }
-        return areaRepository.findAll(spec, pageable).map(areaMapper::toResponse);
-    }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Page<AvailableAreaResponse> getAllAvailable(Pageable pageable, AvailableAreaFilterRequest request) {
-        Specification<ParkingArea> spec = AreaSpecification.notDeleted()
-                .and(AreaSpecification.hasStatus(ParkingAreaStatus.ACTIVE));
-        if (request != null) {
-            spec = spec.and(buildCommonFilterSpec(
-                    request.keyword(),
-                    request.minCapacity(),
-                    request.maxCapacity(),
-                    request.minCurrentOccupancy(),
-                    request.maxCurrentOccupancy(),
-                    request.parkingMode(),
-                    request.vehicleType(),
-                    request.areaType()
-            ));
-        }
-        return areaRepository.findAll(spec, pageable).map(areaMapper::toAvailableResponse);
-    }
+//======================================================== HELPER ==============================================
 
     private Specification<ParkingArea> buildCommonFilterSpec(
             String keyword,
@@ -194,16 +219,6 @@ public class AreaServiceImpl implements AreaService {
                 .and(AreaSpecification.hasCurrentOccupancy(minCurrentOccupancy, maxCurrentOccupancy));
     }
 
-    @Override
-    @Transactional
-    public AreaResponse changeStatus(Long id, ChangeStatusRequest request) {
-        ParkingArea parkingArea = findNonDeletedAreaByIdOrThrow(id);
-        if(parkingArea.getCurrentOccupancy() > 0){
-            throw new InvalidStateTransitionException("Cannot deactivate because it is currently using.");
-        }
-        parkingArea.setStatus(request.status());
-        return areaMapper.toResponse(areaRepository.save(parkingArea));
-    }
 
     private ParkingArea findNonDeletedAreaByIdOrThrow(Long id) {
         return areaRepository.findByIdAndRemovedAtIsNull(id).orElseThrow(()-> new ResourceNotFoundException("Parking area not found with id " + id));

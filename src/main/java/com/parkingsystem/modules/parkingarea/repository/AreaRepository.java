@@ -13,7 +13,14 @@ import java.util.Optional;
 public interface AreaRepository  extends JpaRepository<ParkingArea, Long>,
         JpaSpecificationExecutor<ParkingArea> {
     Optional<ParkingArea> findByIdAndRemovedAtIsNull(Long id);
+
     Optional<ParkingArea> findByIdAndStatusAndRemovedAtIsNull(Long id, ParkingAreaStatus status);
+
     boolean existsByParkingCodeAndRemovedAtIsNull(String parkingCode);
-    boolean existsByParkingCodeAndIdNotAndRemovedAtIsNull(String parkingCode,Long id);
+
+    boolean existsByParkingCodeAndIdNotAndRemovedAtIsNull(String parkingCode, Long id);
+
+    boolean existsByIdAndRemovedAtIsNull(Long id);
+
+    boolean existsByIdAndStatusAndRemovedAtIsNull(Long id, ParkingAreaStatus status);
 }

@@ -32,7 +32,7 @@ public class StaffController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<PageResponse<StaffResponse>>> getAll(
             @ModelAttribute StaffFilterRequest filter,
-            @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable
     ) {
         return ApiResponse.successPage(staffService.getAll(pageable, filter));
     }

@@ -27,7 +27,7 @@ public class CustomerController {
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponse<CustomerResponse>>> getAll(
             @RequestParam(required = false) String keyword,
-            @PageableDefault(sort = "id", direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable
     ){
         return ApiResponse.successPage(customerService.getAll(keyword,pageable));
     }
