@@ -15,4 +15,5 @@ public interface CustomerRepository extends JpaRepository<Customer, Long>, JpaSp
     boolean existsByPhoneAndIdNotAndRemovedAtIsNull(String phone, Long id);
     boolean existsByEmailAndIdNotAndRemovedAtIsNull(String email, Long id);
     Optional<Customer> findByAccountIdAndRemovedAtIsNull(Long id);
+    boolean existsByIdAndRemovedAtIsNull(Long id);
 }

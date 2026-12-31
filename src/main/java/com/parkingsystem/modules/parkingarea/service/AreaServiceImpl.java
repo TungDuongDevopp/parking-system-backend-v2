@@ -16,7 +16,7 @@ import com.parkingsystem.modules.parkingarea.mapper.AreaMapper;
 import com.parkingsystem.modules.parkingarea.repository.AreaRepository;
 import com.parkingsystem.modules.parkingarea.specification.AreaSpecification;
 import com.parkingsystem.modules.parkingspot.repository.SpotRepository;
-import com.parkingsystem.modules.vehicle.enumerate.VehicleType;
+import com.parkingsystem.modules.vehicle.entity.enumerate.VehicleType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.data.domain.Page;
@@ -141,8 +141,6 @@ public class AreaServiceImpl implements AreaService {
     @Transactional
     public AreaResponse updateConfig(Long id, AreaUpdateConfigRequest request) {
         ParkingArea existingParkingArea = findNonDeletedAreaByIdOrThrow(id);
-        VehicleType currentVehicleType = existingParkingArea.getVehicleType();
-        ParkingMode currentParkingMode = existingParkingArea.getParkingMode();
         if(existingParkingArea.getCurrentOccupancy() > 0) {
             throw new InvalidStateTransitionException("Configuration cannot be changed because the area is currently in use");
         }
@@ -154,9 +152,9 @@ public class AreaServiceImpl implements AreaService {
         }
         if (request.parkingMode() != null || request.vehicleType() != null) {
             ParkingMode targetMode = request.parkingMode() != null
-                    ? request.parkingMode() : currentParkingMode;
+                    ? request.parkingMode() : existingParkingArea.getParkingMode();
             VehicleType targetVehicle = request.vehicleType() != null
-                    ? request.vehicleType() : currentVehicleType;
+                    ? request.vehicleType() : existingParkingArea.getVehicleType();
             checkMisMatchParkingModeAndVehicleType(targetVehicle, targetMode);
             existingParkingArea.setParkingMode(targetMode);
             existingParkingArea.setVehicleType(targetVehicle);

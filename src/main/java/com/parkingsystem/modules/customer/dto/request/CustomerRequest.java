@@ -3,6 +3,7 @@ package com.parkingsystem.modules.customer.dto.request;
 import com.parkingsystem.common.util.StringUtils;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record CustomerRequest(
@@ -16,6 +17,10 @@ public record CustomerRequest(
         String email,
 
         @Size(min = 3, max = 20, message = "Phone number must be between 3 and 20 characters")
+        @Pattern(
+                regexp = "^(0|\\+84|84)(3[2-9]|5[25689]|7[06-9]|8[1-9]|9[0-9])\\d{7}$",
+                message = "Invalid Viet Nam phone format"
+        )
         String phone
 ) {
     public CustomerRequest {

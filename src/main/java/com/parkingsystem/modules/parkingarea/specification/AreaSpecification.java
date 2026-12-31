@@ -6,7 +6,7 @@ import com.parkingsystem.modules.parkingarea.entity.ParkingArea;
 import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingAreaStatus;
 import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingAreaType;
 import com.parkingsystem.modules.parkingarea.entity.enumerate.ParkingMode;
-import com.parkingsystem.modules.vehicle.enumerate.VehicleType;
+import com.parkingsystem.modules.vehicle.entity.enumerate.VehicleType;
 import org.springframework.data.jpa.domain.Specification;
 
 public final class AreaSpecification {

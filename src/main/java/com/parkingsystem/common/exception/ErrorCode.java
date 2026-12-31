@@ -51,7 +51,12 @@ public enum ErrorCode {
     STATE_INVALID(
             HttpStatus.CONFLICT,
             "State is invalid"
+    ),
+    NOT_OWNER(
+            HttpStatus.FORBIDDEN,
+            "No ownership rights"
     );
+
     private final HttpStatus status;
     private final String message;
 }
