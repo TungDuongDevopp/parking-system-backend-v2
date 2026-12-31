@@ -4,7 +4,7 @@ import com.parkingsystem.modules.basemodel.AuditableEntity;
 import com.parkingsystem.modules.basemodel.SoftDeletable;
 import com.parkingsystem.modules.customer.entity.Customer;
 import com.parkingsystem.modules.subscription.entity.Subscription;
-import com.parkingsystem.modules.vehicle.enumerate.VehicleType;
+import com.parkingsystem.modules.vehicle.entity.enumerate.VehicleType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -21,10 +21,10 @@ import java.time.Instant;
 public class Vehicle extends AuditableEntity implements SoftDeletable {
 
     @Column(name = "license_plate", nullable = false, length = 20)
-    @NotBlank(message = "License can not be blank")
+    @NotBlank(message = "License can not be blank!")
     private String licensePlate;
 
-    @NotNull(message = "Vehicle type can not be null")
+    @NotNull(message = "Vehicle type can not be null!")
     @Column(nullable = false, name = "vehicle_type")
     @Enumerated(EnumType.STRING)
     private VehicleType vehicleType;
@@ -33,7 +33,7 @@ public class Vehicle extends AuditableEntity implements SoftDeletable {
     private String brand;
 
     @Column(length = 50,nullable = false)
-    @NotBlank(message = "Color can not be blank")
+    @NotBlank(message = "Color can not be blank!")
     private String color;
 
     @Column(columnDefinition = "NVARCHAR(MAX)")

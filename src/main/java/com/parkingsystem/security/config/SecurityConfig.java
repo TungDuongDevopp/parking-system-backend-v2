@@ -50,14 +50,18 @@ public class SecurityConfig {
     };
 
     private static final String[] CUSTOMER_ENDPOINTS = {
-            "/api/v1/customers/me/**"
+            "/api/v1/customers/me/**",
+            "api/v1/vehicles/me/**"
+
     };
 
     private static final String[] ADMIN_OR_STAFF_ENDPOINTS = {
             "/api/v1/customers",
             "/api/v1/customers/*",
             "/api/v1/spots/*",
-            "/api/v1/spots"
+            "/api/v1/spots",
+            "/api/v1/vehicles/*",
+            "/api/v1/vehicles"
     };
 
     private static final String[] ADMIN_ENDPOINTS = {
@@ -66,7 +70,8 @@ public class SecurityConfig {
             "/api/v1/staffs/**",
             "/api/v1/customers/**",
             "/api/v1/areas/**",
-            "/api/v1/spots/**"
+            "/api/v1/spots/**",
+            "/api/v1/vehicles/**"
     };
 
     @Bean

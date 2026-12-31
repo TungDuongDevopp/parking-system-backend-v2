@@ -48,7 +48,9 @@ public class SpotController {
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<ApiResponse<PageResponse<AvailableSpotResponse>>> getAllAvailable(
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) Long areaId,
+            @RequestParam(required = false)
+            @Positive(message = "Spot id must be greater than zero")
+            Long areaId,
             @PageableDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable
     ) {
         return ApiResponse.successPage(spotService.getAllAvailable(pageable,keyword,areaId));

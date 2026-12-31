@@ -27,12 +27,14 @@ public final class SpotSpecification {
         }
         return (root, query, cb) -> cb.equal(root.get("status"), status);
     }
+
     public static Specification<ParkingSpot> hasAreaId(Long areaId) {
         if (areaId == null) {
             return (root, query, cb) -> cb.conjunction();
         }
         return (root, query, cb) -> cb.equal(root.get("parkingArea").get("id"), areaId);
     }
+
     public static Specification<ParkingSpot> hasActiveArea() {
         return (root, query, cb) -> cb.and(
                 cb.equal(root.get("parkingArea").get("status"), ParkingAreaStatus.ACTIVE),
