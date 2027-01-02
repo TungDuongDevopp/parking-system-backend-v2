@@ -2,7 +2,7 @@ package com.parkingsystem.common.exception;
 
 public class ResourceOwnershipException extends BusinessException {
     public ResourceOwnershipException(String message) {
-        super(ErrorCode.INVALID_REQUEST, message);
+        super(ErrorCode.NOT_OWNER, message);
     }
     public ResourceOwnershipException(ErrorCode errorCode, String message) {
         super(errorCode, message);

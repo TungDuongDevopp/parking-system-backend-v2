@@ -11,27 +11,38 @@ import java.util.regex.Pattern;
 public final class PlateUtils {
 
     private static final Pattern NON_ALPHANUMERIC = Pattern.compile("[^A-Z0-9]");
+    private static final Pattern INVALID_INPUT_CHARS = Pattern.compile("[^A-Z0-9.\\-\\s]");
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final int PLATE_BYTE_LENGTH = 6;
-    // Biển số Ô tô: sê-ri là 1 hoặc 2 chữ cái (ví dụ: 30A, 51LD, 29KT, 43AA)
+    // Biển số Ô tô: sê-ri là 1 chữ cái (ví dụ: 30A-123.45, 51A-12345)
     private static final Pattern CAR_PLATE_PATTERN = Pattern.compile(
-            "^[1-9][0-9][\\s-]?([A-Z]{1,2})[\\s-]?([0-9]{4,5}|[0-9]{3}[.\\s-][0-9]{2})$",
-            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
+            "^[1-9][0-9][\\s-]?[A-Z][\\s-]+([0-9]{4,5}|[0-9]{3}[.\\s-][0-9]{2})$",
+            Pattern.CASE_INSENSITIVE
     );
-
-    // Biển số Xe máy / Mô tô / Xe máy điện: sê-ri gồm chữ+số (B1, C2) hoặc 2 chữ cái (<50cc: AA, AB) hoặc MĐ/MD
+    // Biển số Xe máy / Mô tô: sê-ri gồm chữ+số (B1, C2) hoặc 2 chữ cái (<50cc: AA, AB)
     private static final Pattern MOTORBIKE_PLATE_PATTERN = Pattern.compile(
-            "^[1-9][0-9][\\s-]?([A-Z][0-9]|(?!MD)[A-Z]{2})[\\s-]?([0-9]{4,5}|[0-9]{3}[.\\s-][0-9]{2})$",
-            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
+            "^[1-9][0-9][\\s-]?([A-Z][0-9]|[A-Z]{2})[\\s-]+([0-9]{4,5}|[0-9]{3}[.\\s-][0-9]{2})$",
+            Pattern.CASE_INSENSITIVE
     );
 
-    // Đồng thời đổi [\\s-]* thành [\\s-]? cho đồng nhất với pattern trên
+
+    // Biển số Xe máy điện: sê-ri MĐ/MD (+ optional số)
     private static final Pattern ELECTRIC_MOTORBIKE_PLATE_PATTERN = Pattern.compile(
-            "^[1-9][0-9][\\s-]?M[DĐ][0-9]?[\\s-]?([0-9]{4,5}|[0-9]{3}[.\\s-][0-9]{2})$",
+            "^[1-9][0-9][\\s-]?M[DĐ][0-9]?[\\s-]+([0-9]{4,5}|[0-9]{3}[.\\s-][0-9]{2})$",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE
     );
 
     private PlateUtils() {
+    }
+
+    public static String sanitize(String plate) {
+        String stripped = StringUtils.trimToNull(plate);
+        if (stripped == null) {
+            return null;
+        }
+        String upper = stripped.toUpperCase(Locale.ROOT).replace('Đ', 'D');
+        String cleaned = INVALID_INPUT_CHARS.matcher(upper).replaceAll("");
+        return StringUtils.normalizeSpacesToNull(cleaned);
     }
 
     public static String normalize(String plate) {

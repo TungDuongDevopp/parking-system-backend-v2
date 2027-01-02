@@ -12,6 +12,6 @@ public record VehicleUpdateConfigRequest(
         VehicleType vehicleType
 ) {
     public VehicleUpdateConfigRequest {
-        licensePlate = PlateUtils.normalize(licensePlate);
+        licensePlate = PlateUtils.sanitize(licensePlate);
     }
 }

@@ -87,10 +87,11 @@ public class VehicleServiceImpl implements VehicleService{
                 throw new InvalidRequestException("License plates are mandatory for this type of vehicle: "+ vehicleType);
             }
             PlateUtils.validate(request.licensePlate(), vehicleType);
-            if(vehicleRepository.existsByLicensePlateAndRemovedAtIsNull(request.licensePlate())){
+            String normalizedPlate = PlateUtils.normalize(request.licensePlate());
+            if(vehicleRepository.existsByLicensePlateAndRemovedAtIsNull(normalizedPlate)){
                 throw new ResourceDuplicateException("Plate already exists!");
             }
-            vehicle.setLicensePlate(request.licensePlate());
+            vehicle.setLicensePlate(normalizedPlate);
         }
         else{
             String plate = generatePlate(vehicleType);
@@ -138,19 +139,14 @@ public class VehicleServiceImpl implements VehicleService{
         if (targetType.requiresPlate()) {
             if (request.licensePlate() != null) {
                 PlateUtils.validate(request.licensePlate(), targetType);
-                if (!request.licensePlate().equals(existVehicle.getLicensePlate())
-                        && vehicleRepository.existsByLicensePlateAndIdNotAndRemovedAtIsNull(request.licensePlate(), existVehicle.getId())) {
+                String normalizedPlate = PlateUtils.normalize(request.licensePlate());
+                if (!normalizedPlate.equals(existVehicle.getLicensePlate())
+                        && vehicleRepository.existsByLicensePlateAndIdNotAndRemovedAtIsNull(normalizedPlate, existVehicle.getId())) {
                     throw new ResourceDuplicateException("Plate already exists!");
                 }
-                existVehicle.setLicensePlate(request.licensePlate());
-            }
-            else {
-                if (!currentType.requiresPlate()) {
-                    throw new InvalidRequestException("License plates are mandatory for this type of vehicle: " + targetType);
-                }
-                if (hasChangeType) {
-                    PlateUtils.validate(existVehicle.getLicensePlate(), targetType);
-                }
+                existVehicle.setLicensePlate(normalizedPlate);
+            } else if (hasChangeType || !currentType.requiresPlate()) {
+                throw new InvalidRequestException("License plates are mandatory for this type of vehicle: " + targetType);
             }
         } else {
             if (request.licensePlate() != null) {

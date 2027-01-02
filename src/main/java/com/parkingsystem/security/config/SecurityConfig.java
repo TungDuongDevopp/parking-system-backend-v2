@@ -51,7 +51,7 @@ public class SecurityConfig {
 
     private static final String[] CUSTOMER_ENDPOINTS = {
             "/api/v1/customers/me/**",
-            "api/v1/vehicles/me/**"
+            "/api/v1/vehicles/me/**"
 
     };
 
