@@ -24,7 +24,7 @@ public record VehicleRequest(
         VehicleType vehicleType
 ) {
     public VehicleRequest{
-        licensePlate = PlateUtils.normalize(licensePlate);
+        licensePlate = PlateUtils.sanitize(licensePlate);
         brand = StringUtils.normalizeSpacesToNull(brand);
         description = StringUtils.trimToNull(description);
         color = StringUtils.normalizeSpaces(color);
